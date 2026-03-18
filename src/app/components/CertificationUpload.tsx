@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { Upload, X, FileText, CheckCircle, AlertCircle, Calendar } from "lucide-react";
 
 interface Certification {
@@ -75,7 +75,7 @@ export function CertificationUpload({ category, certifications, onCertifications
   };
 
   // Initialize certifications if empty
-  useState(() => {
+  useEffect(() => {
     if (localCertifications.length === 0) {
       const required = getRequiredCertifications(category);
       const initialized = required.map((cert, index) => ({
@@ -86,7 +86,7 @@ export function CertificationUpload({ category, certifications, onCertifications
       setLocalCertifications(initialized);
       onCertificationsChange(initialized);
     }
-  });
+  }, [category, localCertifications, onCertificationsChange]);
 
   const handleFileUpload = (certId: string, file: File) => {
     const updated = localCertifications.map(cert =>

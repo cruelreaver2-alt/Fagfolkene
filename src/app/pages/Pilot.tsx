@@ -71,7 +71,7 @@ export function Pilot() {
             Test Håndtverkeren <strong className="text-[#E07B3E]">helt gratis</strong> som en av de 50 første leverandørene!
           </p>
           <p className="text-lg text-center text-gray-300 max-w-3xl mx-auto mb-8">
-            Hvis du velger å bli kunde etter testperioden, får du <strong className="text-[#E07B3E]">40% rabatt i 6 måneder</strong>
+            Ubegrenset antall kunder i hele testperioden - ingen kostnader, ingen binding!
           </p>
           
           {/* Countdown/Status */}
@@ -105,10 +105,22 @@ export function Pilot() {
               <Award className="w-6 h-6 text-[#E07B3E]" />
             </div>
             <h3 className="text-xl font-semibold text-[#17384E] mb-2">
-              40% rabatt i 6 måneder
+              100% Gratis
             </h3>
             <p className="text-gray-600">
-              Spar tusenvis av kroner på abonnementet ditt som en av de første medlemmene
+              Hele testperioden er helt kostnadsfri - ingen skjulte kostnader eller forpliktelser
+            </p>
+          </div>
+
+          <div className="bg-white rounded-xl shadow-md p-6">
+            <div className="w-12 h-12 bg-[#E07B3E]/10 rounded-lg flex items-center justify-center mb-4">
+              <Users className="w-6 h-6 text-[#E07B3E]" />
+            </div>
+            <h3 className="text-xl font-semibold text-[#17384E] mb-2">
+              Ubegrenset antall kunder
+            </h3>
+            <p className="text-gray-600">
+              Motta så mange kundeforespørsler du ønsker uten noen begrensninger
             </p>
           </div>
 
@@ -117,7 +129,7 @@ export function Pilot() {
               <TrendingUp className="w-6 h-6 text-[#E07B3E]" />
             </div>
             <h3 className="text-xl font-semibold text-[#17384E] mb-2">
-              Få jobber tidligere
+              Eksklusiv early access
             </h3>
             <p className="text-gray-600">
               Etabler deg på plattformen før dine konkurrenter og bygg opp anmeldelser tidlig
@@ -141,10 +153,10 @@ export function Pilot() {
               <Zap className="w-6 h-6 text-[#E07B3E]" />
             </div>
             <h3 className="text-xl font-semibold text-[#17384E] mb-2">
-              Kostnadsfri pilot-fase
+              Alle funksjoner inkludert
             </h3>
             <p className="text-gray-600">
-              Test plattformen helt gratis i pilot-fasen før abonnementet starter
+              Få tilgang til alle premium-funksjoner - tilbudskalkulator, materialdatabase, AI-assistent
             </p>
           </div>
 
@@ -159,103 +171,43 @@ export function Pilot() {
               Få raskere respons og personlig oppfølging fra vårt team
             </p>
           </div>
-
-          <div className="bg-white rounded-xl shadow-md p-6">
-            <div className="w-12 h-12 bg-[#E07B3E]/10 rounded-lg flex items-center justify-center mb-4">
-              <Award className="w-6 h-6 text-[#E07B3E]" />
-            </div>
-            <h3 className="text-xl font-semibold text-[#17384E] mb-2">
-              Eksklusivt testpilot-badge
-            </h3>
-            <p className="text-gray-600">
-              Få et synlig merke på profilen din som viser at du er pionér på plattformen
-            </p>
-          </div>
         </div>
 
-        {/* Pricing Comparison */}
+        {/* What you get - Clear info box */}
         <div className="bg-white rounded-2xl shadow-xl p-8 mb-16">
-          <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-500 rounded-xl p-6 mb-8">
+          <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-500 rounded-xl p-6">
             <div className="flex items-start gap-3">
               <CheckCircle2 className="w-6 h-6 text-green-600 flex-shrink-0 mt-1" />
               <div>
-                <h4 className="font-bold text-green-900 mb-2 text-lg">
-                  💯 Testperioden er 100% kostnadsfri
+                <h4 className="font-bold text-green-900 mb-3 text-xl">
+                  ✨ Dette får du som testpilot:
                 </h4>
-                <p className="text-green-800 text-sm">
-                  Du tester plattformen helt gratis uten noen forpliktelser. 
-                  Rabattene nedenfor gjelder <strong>kun hvis</strong> du velger å bli betalende kunde 
-                  når appen lanseres offisielt.
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <h3 className="text-2xl font-bold text-center text-[#17384E] mb-3">
-            Fremtidig rabatt ved lansering
-          </h3>
-          <p className="text-center text-gray-600 mb-8 max-w-2xl mx-auto">
-            Når du velger å bli kunde etter testperioden, får du disse eksklusive testpilot-rabattene:
-          </p>
-          
-          <div className="grid md:grid-cols-3 gap-6">
-            {/* Light Plan */}
-            <div className="border-2 border-gray-200 rounded-xl p-6">
-              <div className="text-center mb-4">
-                <h4 className="text-lg font-semibold text-[#17384E] mb-2">Fagfolk Light</h4>
-                <div className="mb-2">
-                  <span className="text-3xl font-bold text-gray-400 line-through">499 kr</span>
-                </div>
-                <div className="text-4xl font-bold text-[#E07B3E] mb-1">299 kr</div>
-                <div className="text-sm text-gray-600">per måned i 6 mnd</div>
-                <div className="text-xs text-gray-500 mt-1">(ved lansering)</div>
-              </div>
-              <div className="space-y-2 mt-4">
-                <div className="flex items-center gap-2 text-sm">
-                  <Check className="w-4 h-4 text-green-600" />
-                  <span>Spar 1 200 kr totalt</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Medium Plan - Most Popular */}
-            <div className="border-2 border-[#E07B3E] rounded-xl p-6 relative">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#E07B3E] text-white px-4 py-1 rounded-full text-sm font-semibold">
-                Mest populær
-              </div>
-              <div className="text-center mb-4">
-                <h4 className="text-lg font-semibold text-[#17384E] mb-2">Fagfolk Medium</h4>
-                <div className="mb-2">
-                  <span className="text-3xl font-bold text-gray-400 line-through">799 kr</span>
-                </div>
-                <div className="text-4xl font-bold text-[#E07B3E] mb-1">479 kr</div>
-                <div className="text-sm text-gray-600">per måned i 6 mnd</div>
-                <div className="text-xs text-gray-500 mt-1">(ved lansering)</div>
-              </div>
-              <div className="space-y-2 mt-4">
-                <div className="flex items-center gap-2 text-sm">
-                  <Check className="w-4 h-4 text-green-600" />
-                  <span>Spar 1 920 kr totalt</span>
-                </div>
-              </div>
-            </div>
-
-            {/* Pro Plan */}
-            <div className="border-2 border-gray-200 rounded-xl p-6">
-              <div className="text-center mb-4">
-                <h4 className="text-lg font-semibold text-[#17384E] mb-2">Fagfolk Pro</h4>
-                <div className="mb-2">
-                  <span className="text-3xl font-bold text-gray-400 line-through">1 499 kr</span>
-                </div>
-                <div className="text-4xl font-bold text-[#E07B3E] mb-1">899 kr</div>
-                <div className="text-sm text-gray-600">per måned i 6 mnd</div>
-                <div className="text-xs text-gray-500 mt-1">(ved lansering)</div>
-              </div>
-              <div className="space-y-2 mt-4">
-                <div className="flex items-center gap-2 text-sm">
-                  <Check className="w-4 h-4 text-green-600" />
-                  <span>Spar 3 600 kr totalt</span>
-                </div>
+                <ul className="space-y-2 text-green-800">
+                  <li className="flex items-center gap-2">
+                    <Check className="w-5 h-5 text-green-600" />
+                    <span><strong>100% gratis</strong> i hele testperioden - ingen kostnader</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="w-5 h-5 text-green-600" />
+                    <span><strong>Ubegrenset antall kunder</strong> - ingen begrensninger</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="w-5 h-5 text-green-600" />
+                    <span><strong>Alle premium-funksjoner</strong> - tilbudskalkulator, AI, produktdatabase</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="w-5 h-5 text-green-600" />
+                    <span><strong>Eksklusivt testpilot-badge</strong> på profilen din</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="w-5 h-5 text-green-600" />
+                    <span><strong>Prioritert support</strong> og personlig oppfølging</span>
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="w-5 h-5 text-green-600" />
+                    <span><strong>Ingen binding</strong> - delta så lenge du ønsker</span>
+                  </li>
+                </ul>
               </div>
             </div>
           </div>

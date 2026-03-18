@@ -4,7 +4,7 @@ import { Send, Paperclip, ArrowLeft, CheckCheck, Clock, Calculator } from "lucid
 import { ImageWithFallback } from "../components/figma/ImageWithFallback";
 import { projectId, publicAnonKey } from "/utils/supabase/info";
 import { useAuth } from "../context/AuthContext";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
 
 interface Conversation {
   requestId: string;
@@ -28,14 +28,26 @@ interface Message {
   read: boolean;
 }
 
+interface Job {
+  id: string;
+  customerId: string;
+  customerName: string;
+  category: string;
+  title: string;
+  description: string;
+  location: string;
+}
+
 export function Messages() {
   const { userId, userRole } = useAuth();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [selectedConversation, setSelectedConversation] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([]);
   const [newMessage, setNewMessage] = useState("");
   const [loading, setLoading] = useState(true);
+  const [currentJob, setCurrentJob] = useState<Job | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
 
   const scrollToBottom = () => {
@@ -50,6 +62,14 @@ export function Messages() {
     loadConversations();
   }, []);
 
+  // Handle jobId from URL (when supplier clicks "Svar på jobb")
+  useEffect(() => {
+    const jobId = searchParams.get("jobId");
+    if (jobId) {
+      loadJobAndStartConversation(jobId);
+    }
+  }, [searchParams]);
+
   useEffect(() => {
     if (selectedConversation) {
       loadMessages(selectedConversation);
@@ -60,6 +80,53 @@ export function Messages() {
       return () => clearInterval(interval);
     }
   }, [selectedConversation]);
+
+  const loadJobAndStartConversation = async (jobId: string) => {
+    try {
+      console.log("📨 Loading job details for new conversation, jobId:", jobId);
+      const response = await fetch(
+        `https://${projectId}.supabase.co/functions/v1/make-server-8d200dba/requests/${jobId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${publicAnonKey}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        console.error("❌ Failed to load job details");
+        return;
+      }
+
+      const data = await response.json();
+      const job = data.request;
+      console.log("✅ Job loaded:", job);
+      
+      setCurrentJob(job);
+      setSelectedConversation(jobId);
+
+      // Check if conversation already exists
+      const existingConv = conversations.find(c => c.requestId === jobId);
+      if (!existingConv) {
+        // Create virtual conversation
+        const virtualConv: Conversation = {
+          requestId: jobId,
+          requestTitle: job.title,
+          otherUser: {
+            id: job.customerId,
+            name: job.customerName || "Kunde",
+            image: "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=400",
+          },
+          lastMessage: null as any,
+          unreadCount: 0,
+        };
+        setConversations([virtualConv, ...conversations]);
+        console.log("✅ Virtual conversation created for new job");
+      }
+    } catch (error) {
+      console.error("❌ Error loading job for conversation:", error);
+    }
+  };
 
   const loadConversations = async () => {
     try {
@@ -109,9 +176,19 @@ export function Messages() {
     if (!newMessage.trim() || !selectedConversation) return;
 
     const conversation = conversations.find((c) => c.requestId === selectedConversation);
-    if (!conversation) return;
+    if (!conversation) {
+      console.error("❌ No conversation found for selected conversation ID");
+      return;
+    }
 
     try {
+      console.log("📤 Sending message:", {
+        requestId: selectedConversation,
+        senderId: userId,
+        receiverId: conversation.otherUser.id,
+        senderRole: userRole,
+      });
+
       const response = await fetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-8d200dba/messages`,
         {
@@ -125,17 +202,21 @@ export function Messages() {
             senderId: userId,
             receiverId: conversation.otherUser.id,
             content: newMessage,
-            senderRole: userRole, // TODO: Get from auth context
+            senderRole: userRole,
           }),
         }
       );
 
       if (!response.ok) {
+        const errorText = await response.text();
+        console.error("❌ Failed to send message:", errorText);
         throw new Error("Failed to send message");
       }
 
+      console.log("✅ Message sent successfully");
       setNewMessage("");
       loadMessages(selectedConversation);
+      loadConversations(); // Refresh conversations to update last message
     } catch (error) {
       console.error("Error sending message:", error);
       alert("Kunne ikke sende melding. Prøv igjen.");
@@ -169,12 +250,13 @@ export function Messages() {
       <div className="max-w-7xl mx-auto px-4 py-8">
         <div className="flex gap-6 h-[calc(100vh-160px)]">
           {/* Conversations List */}
-          <div className="w-80 bg-white rounded-lg border border-[#E5E7EB] overflow-hidden flex flex-col">
+          <div className={`${
+            selectedConversation ? 'hidden md:block' : 'block'
+          } w-full md:w-80 bg-white rounded-lg border border-[#E5E7EB] overflow-hidden flex flex-col`}>
             <div className="p-4 border-b border-[#E5E7EB]">
               <h2 className="text-lg font-bold text-[#111827]">Meldinger</h2>
             </div>
-            <div className="flex-1 overflow-y-auto">
-              {conversations.length === 0 ? (
+            <div className="flex-1 overflow-y-auto">{conversations.length === 0 ? (
                 <div className="p-8 text-center text-[#6B7280]">
                   Ingen meldinger ennå
                 </div>
@@ -221,7 +303,9 @@ export function Messages() {
           </div>
 
           {/* Chat Area */}
-          <div className="flex-1 bg-white rounded-lg border border-[#E5E7EB] overflow-hidden flex flex-col">
+          <div className={`${
+            selectedConversation ? 'block' : 'hidden md:block'
+          } flex-1 bg-white rounded-lg border border-[#E5E7EB] overflow-hidden flex flex-col`}>
             {selectedConv ? (
               <>
                 {/* Chat Header */}

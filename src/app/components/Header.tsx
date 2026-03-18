@@ -1,5 +1,5 @@
 import { Link, useNavigate } from "react-router";
-import { Hammer, Settings, LayoutDashboard, Menu, X, LogOut } from "lucide-react";
+import { Hammer, Settings, LayoutDashboard, Menu, X, LogOut, Rocket } from "lucide-react";
 import { NotificationBell } from "./NotificationBell";
 import { useState } from "react";
 import { useAuth } from "../context/AuthContext";
@@ -95,10 +95,10 @@ export function Header({ variant = "default", title, onBack }: HeaderProps) {
                 Logg inn
               </Link>
               <Link
-                to="/pris"
-                className="flex items-center justify-center h-10 px-4 border-[1.5px] border-[#E5E7EB] text-[#111827] rounded-lg font-semibold bg-transparent hover:bg-gray-50 transition-colors"
+                to="/priser"
+                className="flex items-center justify-center h-10 px-4 border-[1.5px] border-[#E5E7EB] text-[#111827] rounded-lg font-semibold hover:bg-gray-50 transition-colors"
               >
-                Pris
+                Priser
               </Link>
               <Link
                 to="/registrer"
@@ -186,11 +186,11 @@ export function Header({ variant = "default", title, onBack }: HeaderProps) {
                   Logg inn
                 </Link>
                 <Link
-                  to="/pris"
+                  to="/priser"
                   className="flex items-center justify-center h-12 px-4 border-[1.5px] border-[#E5E7EB] text-[#111827] rounded-lg font-semibold hover:bg-gray-50 transition-colors"
                   onClick={() => setMobileMenuOpen(false)}
                 >
-                  Pris
+                  Priser
                 </Link>
                 <Link
                   to="/registrer"

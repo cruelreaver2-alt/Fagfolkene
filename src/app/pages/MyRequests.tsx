@@ -1,59 +1,93 @@
+import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router";
 import { Header } from "../components/Header";
 import { Clock, CheckCircle, MessageSquare, Plus, Shield, AlertCircle, Check } from "lucide-react";
-
-const mockRequests = [
-  {
-    id: 1,
-    title: "Bytte dørhengsler",
-    category: "Tømrer",
-    status: "waiting",
-    offers: 3,
-    createdAt: "2 timer siden",
-    escrowStatus: null,
-  },
-  {
-    id: 2,
-    title: "Reparere lekkasje i badet",
-    category: "Rørlegger",
-    status: "active",
-    offers: 5,
-    createdAt: "1 dag siden",
-    escrowStatus: "awaiting_dual_approval",
-    escrowAmount: 15375,
-    supplier: "Kari Johansen Rørlegger",
-    customerApproved: false,
-    supplierApproved: false,
-  },
-  {
-    id: 3,
-    title: "Installere nye stikkontakter",
-    category: "Elektro",
-    status: "quote_accepted",
-    offers: 4,
-    createdAt: "3 dager siden",
-    escrowStatus: "funded",
-    escrowAmount: 8713, // 8500 + 2.5% fee
-    supplier: "Erik Nilsen Elektro",
-    depositPercent: 50,
-  },
-  {
-    id: 4,
-    title: "Male stue",
-    category: "Maler",
-    status: "completed",
-    offers: 6,
-    createdAt: "5 dager siden",
-    escrowStatus: "completed",
-    escrowAmount: 20500,
-    supplier: "Ola Nordmann Malerbedrift",
-    customerApproved: true,
-    supplierApproved: true,
-  },
-];
+import { projectId, publicAnonKey } from "/utils/supabase/info";
 
 export function MyRequests() {
   const navigate = useNavigate();
+  const [requests, setRequests] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    loadRequests();
+  }, []);
+
+  const loadRequests = async () => {
+    try {
+      const userId = localStorage.getItem("userId");
+      if (!userId) {
+        console.error("No userId found");
+        setLoading(false);
+        return;
+      }
+
+      // Fetch customer's requests
+      const response = await fetch(
+        `https://${projectId}.supabase.co/functions/v1/make-server-8d200dba/requests?customerId=${userId}`,
+        {
+          headers: {
+            Authorization: `Bearer ${publicAnonKey}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error("Failed to load requests");
+      }
+
+      const data = await response.json();
+      const requestsData = data.requests || [];
+
+      // For each request, fetch the number of offers
+      const requestsWithOffers = await Promise.all(
+        requestsData.map(async (request: any) => {
+          try {
+            const offersResponse = await fetch(
+              `https://${projectId}.supabase.co/functions/v1/make-server-8d200dba/jobs/${request.id}/offers`,
+              {
+                headers: {
+                  Authorization: `Bearer ${publicAnonKey}`,
+                },
+              }
+            );
+
+            if (offersResponse.ok) {
+              const offersData = await offersResponse.json();
+              return {
+                ...request,
+                offers: offersData.offers?.length || 0,
+              };
+            }
+            return { ...request, offers: 0 };
+          } catch (error) {
+            console.error(`Failed to load offers for request ${request.id}:`, error);
+            return { ...request, offers: 0 };
+          }
+        })
+      );
+
+      setRequests(requestsWithOffers);
+    } catch (error) {
+      console.error("Error loading requests:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#F8FAFC]">
+        <Header />
+        <div className="max-w-4xl mx-auto px-4 py-8">
+          <div className="text-center py-12">
+            <div className="w-12 h-12 border-4 border-[#E07B3E] border-t-transparent rounded-full animate-spin mx-auto" />
+            <p className="mt-4 text-[#6B7280]">Laster forespørsler...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
@@ -71,7 +105,7 @@ export function MyRequests() {
           </Link>
         </div>
 
-        {mockRequests.length === 0 ? (
+        {requests.length === 0 ? (
           <div className="bg-white rounded-lg p-12 text-center" style={{ boxShadow: '0 6px 18px rgba(23, 56, 78, 0.08)' }}>
             <div className="w-16 h-16 bg-[#E07B3E]/10 rounded-full flex items-center justify-center mx-auto mb-4">
               <MessageSquare className="w-8 h-8 text-[#E07B3E]" />
@@ -90,7 +124,7 @@ export function MyRequests() {
           </div>
         ) : (
           <div className="space-y-4">
-            {mockRequests.map((request) => (
+            {requests.map((request) => (
               <div
                 key={request.id}
                 className="bg-white rounded-lg p-6 cursor-pointer hover:shadow-lg transition-shadow"

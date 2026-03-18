@@ -1,0 +1,38 @@
+<svg width="400" height="400" viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background with gradient -->
+  <defs>
+    <linearGradient id="bgGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#17384E;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1f4a63;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <rect width="400" height="400" fill="url(#bgGradient)"/>
+  
+  <!-- Large H monogram -->
+  <text
+    x="200"
+    y="250"
+    font-family="Inter, system-ui, sans-serif"
+    font-size="180"
+    font-weight="800"
+    fill="#E07B3E"
+    text-anchor="middle"
+  >
+    H
+  </text>
+  
+  <!-- Håndtverkeren text below -->
+  <text
+    x="200"
+    y="320"
+    font-family="Inter, system-ui, sans-serif"
+    font-size="20"
+    font-weight="600"
+    fill="#FFFFFF"
+    text-anchor="middle"
+    letter-spacing="3"
+  >
+    HÅNDTVERKEREN
+  </text>
+</svg>

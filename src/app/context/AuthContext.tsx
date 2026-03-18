@@ -60,9 +60,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       if (response.ok) {
         const data = await response.json();
         setUserProfile(data.admin || data.supplier || data.customer || null);
+      } else {
+        console.warn(`Profile not found for userId: ${userId}, role: ${role}`);
+        // Set a minimal profile to avoid null errors
+        setUserProfile({ 
+          id: userId, 
+          name: "User",
+          email: "",
+          role: role 
+        });
       }
     } catch (error) {
       console.error("Error loading profile:", error);
+      // Set a minimal profile to avoid null errors
+      setUserProfile({ 
+        id: userId, 
+        name: "User",
+        email: "",
+        role: role 
+      });
     }
   };
 

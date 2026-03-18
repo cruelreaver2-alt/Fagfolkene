@@ -190,72 +190,236 @@ export const productDatabase: Record<string, Product[]> = {
     // ALPHA INNOTEC
     { name: 'Alpha Innotec LWAV luft/vann 7 kW', category: 'varmepumpe', brand: 'Alpha Innotec', type: 'luft-vann', capacity: '7 kW', priceRange: '85 000 - 125 000 kr', imageUrl: productImages.heatPumpAirWater },
     { name: 'Alpha Innotec SW bergvarme 10 kW', category: 'varmepumpe', brand: 'Alpha Innotec', type: 'bergvarme', capacity: '10 kW', priceRange: '115 000 - 165 000 kr', imageUrl: productImages.heatPumpGround },
+
+    // STIEBEL ELTRON
+    { name: 'Stiebel Eltron WPL 15 AC luft/vann 8 kW', category: 'varmepumpe', brand: 'Stiebel Eltron', type: 'luft-vann', capacity: '8 kW', priceRange: '95 000 - 135 000 kr', imageUrl: productImages.heatPumpAirWater, popular: true },
+    { name: 'Stiebel Eltron WPL 25 AC luft/vann 12 kW', category: 'varmepumpe', brand: 'Stiebel Eltron', type: 'luft-vann', capacity: '12 kW', priceRange: '105 000 - 145 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Stiebel Eltron WPL 33 AC luft/vann 16 kW', category: 'varmepumpe', brand: 'Stiebel Eltron', type: 'luft-vann', capacity: '16 kW', priceRange: '115 000 - 155 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Stiebel Eltron WPF 10 bergvarme 10 kW', category: 'varmepumpe', brand: 'Stiebel Eltron', type: 'bergvarme', capacity: '10 kW', priceRange: '120 000 - 175 000 kr', imageUrl: productImages.heatPumpGround },
+    { name: 'Stiebel Eltron WPF 13 bergvarme 13 kW', category: 'varmepumpe', brand: 'Stiebel Eltron', type: 'bergvarme', capacity: '13 kW', priceRange: '130 000 - 185 000 kr', imageUrl: productImages.heatPumpGround },
+    { name: 'Stiebel Eltron LWZ 304 luft/vann ventilasjon 4 kW', category: 'varmepumpe', brand: 'Stiebel Eltron', type: 'luft-vann', capacity: '4 kW', priceRange: '85 000 - 125 000 kr', imageUrl: productImages.heatPumpAirWater },
+
+    // VAILLANT
+    { name: 'Vaillant aroTHERM plus luft/vann 5 kW', category: 'varmepumpe', brand: 'Vaillant', type: 'luft-vann', capacity: '5 kW', priceRange: '85 000 - 125 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Vaillant aroTHERM plus luft/vann 7 kW', category: 'varmepumpe', brand: 'Vaillant', type: 'luft-vann', capacity: '7 kW', priceRange: '90 000 - 130 000 kr', imageUrl: productImages.heatPumpAirWater, popular: true },
+    { name: 'Vaillant aroTHERM plus luft/vann 10 kW', category: 'varmepumpe', brand: 'Vaillant', type: 'luft-vann', capacity: '10 kW', priceRange: '100 000 - 140 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Vaillant aroTHERM plus luft/vann 12 kW', category: 'varmepumpe', brand: 'Vaillant', type: 'luft-vann', capacity: '12 kW', priceRange: '110 000 - 150 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Vaillant flexoTHERM bergvarme 9 kW', category: 'varmepumpe', brand: 'Vaillant', type: 'bergvarme', capacity: '9 kW', priceRange: '115 000 - 165 000 kr', imageUrl: productImages.heatPumpGround },
+    { name: 'Vaillant flexoCOMPACT bergvarme 10 kW', category: 'varmepumpe', brand: 'Vaillant', type: 'bergvarme', capacity: '10 kW', priceRange: '125 000 - 175 000 kr', imageUrl: productImages.heatPumpGround },
+
+    // OCHSNER
+    { name: 'Ochsner Air Hawk 208 luft/vann 8 kW', category: 'varmepumpe', brand: 'Ochsner', type: 'luft-vann', capacity: '8 kW', priceRange: '95 000 - 140 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Ochsner Air Hawk 211 luft/vann 11 kW', category: 'varmepumpe', brand: 'Ochsner', type: 'luft-vann', capacity: '11 kW', priceRange: '105 000 - 150 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Ochsner Air Hawk 214 luft/vann 14 kW', category: 'varmepumpe', brand: 'Ochsner', type: 'luft-vann', capacity: '14 kW', priceRange: '115 000 - 160 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Ochsner Europa 316 bergvarme 16 kW', category: 'varmepumpe', brand: 'Ochsner', type: 'bergvarme', capacity: '16 kW', priceRange: '140 000 - 200 000 kr', imageUrl: productImages.heatPumpGround },
+    { name: 'Ochsner Europa 323 bergvarme 23 kW', category: 'varmepumpe', brand: 'Ochsner', type: 'bergvarme', capacity: '23 kW', priceRange: '160 000 - 230 000 kr', imageUrl: productImages.heatPumpGround },
+
+    // VIESSMANN
+    { name: 'Viessmann Vitocal 200-S luft/vann 7 kW', category: 'varmepumpe', brand: 'Viessmann', type: 'luft-vann', capacity: '7 kW', priceRange: '95 000 - 135 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Viessmann Vitocal 200-S luft/vann 10 kW', category: 'varmepumpe', brand: 'Viessmann', type: 'luft-vann', capacity: '10 kW', priceRange: '105 000 - 145 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Viessmann Vitocal 200-S luft/vann 13 kW', category: 'varmepumpe', brand: 'Viessmann', type: 'luft-vann', capacity: '13 kW', priceRange: '115 000 - 155 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Viessmann Vitocal 222-G bergvarme 9 kW', category: 'varmepumpe', brand: 'Viessmann', type: 'bergvarme', capacity: '9 kW', priceRange: '125 000 - 180 000 kr', imageUrl: productImages.heatPumpGround },
+    { name: 'Viessmann Vitocal 222-G bergvarme 12 kW', category: 'varmepumpe', brand: 'Viessmann', type: 'bergvarme', capacity: '12 kW', priceRange: '135 000 - 190 000 kr', imageUrl: productImages.heatPumpGround },
+    { name: 'Viessmann Vitocal 350-G bergvarme 15 kW', category: 'varmepumpe', brand: 'Viessmann', type: 'bergvarme', capacity: '15 kW', priceRange: '150 000 - 210 000 kr', imageUrl: productImages.heatPumpGround },
+
+    // HITACHI (utvidet)
+    { name: 'Hitachi Yutaki S luft/vann 8 kW', category: 'varmepumpe', brand: 'Hitachi', type: 'luft-vann', capacity: '8 kW', priceRange: '90 000 - 130 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Hitachi Yutaki S luft/vann 11 kW', category: 'varmepumpe', brand: 'Hitachi', type: 'luft-vann', capacity: '11 kW', priceRange: '100 000 - 140 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Hitachi Yutaki M luft/vann 14 kW', category: 'varmepumpe', brand: 'Hitachi', type: 'luft-vann', capacity: '14 kW', priceRange: '110 000 - 150 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Hitachi Elite RAK-50RXE 5,0 kW', category: 'varmepumpe', brand: 'Hitachi', type: 'luft-luft', capacity: '5,0 kW', priceRange: '28 000 - 38 000 kr', imageUrl: productImages.heatPumpSplit },
+    { name: 'Hitachi Comfort RAK-70RPE 7,0 kW', category: 'varmepumpe', brand: 'Hitachi', type: 'luft-luft', capacity: '7,0 kW', priceRange: '32 000 - 42 000 kr', imageUrl: productImages.heatPumpSplit },
+
+    // TOSHIBA (utvidet)
+    { name: 'Toshiba Estia luft/vann 8 kW', category: 'varmepumpe', brand: 'Toshiba', type: 'luft-vann', capacity: '8 kW', priceRange: '95 000 - 135 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Toshiba Estia luft/vann 11 kW', category: 'varmepumpe', brand: 'Toshiba', type: 'luft-vann', capacity: '11 kW', priceRange: '105 000 - 145 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Toshiba Daiseikai RAS-16PKVPG 4,2 kW', category: 'varmepumpe', brand: 'Toshiba', type: 'luft-luft', capacity: '4,2 kW', priceRange: '28 000 - 38 000 kr', imageUrl: productImages.heatPumpIndoor },
+    { name: 'Toshiba Daiseikai RAS-22PKVPG 6,1 kW', category: 'varmepumpe', brand: 'Toshiba', type: 'luft-luft', capacity: '6,1 kW', priceRange: '32 000 - 44 000 kr', imageUrl: productImages.heatPumpIndoor },
+    { name: 'Toshiba Mirai RAS-10BKVG 2,5 kW', category: 'varmepumpe', brand: 'Toshiba', type: 'luft-luft', capacity: '2,5 kW', priceRange: '24 000 - 34 000 kr', imageUrl: productImages.heatPumpIndoor },
+
+    // FUJITSU (utvidet)
+    { name: 'Fujitsu Waterstage luft/vann 8 kW', category: 'varmepumpe', brand: 'Fujitsu', type: 'luft-vann', capacity: '8 kW', priceRange: '95 000 - 135 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Fujitsu Waterstage luft/vann 11 kW', category: 'varmepumpe', brand: 'Fujitsu', type: 'luft-vann', capacity: '11 kW', priceRange: '105 000 - 145 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Fujitsu Waterstage luft/vann 14 kW', category: 'varmepumpe', brand: 'Fujitsu', type: 'luft-vann', capacity: '14 kW', priceRange: '115 000 - 155 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Fujitsu Nordic ASYG09KPCA 2,5 kW', category: 'varmepumpe', brand: 'Fujitsu', type: 'luft-luft', capacity: '2,5 kW', priceRange: '23 000 - 33 000 kr', imageUrl: productImages.heatPumpModern },
+    { name: 'Fujitsu Nordic ASYG12KPCA 3,5 kW', category: 'varmepumpe', brand: 'Fujitsu', type: 'luft-luft', capacity: '3,5 kW', priceRange: '26 000 - 36 000 kr', imageUrl: productImages.heatPumpModern },
+    { name: 'Fujitsu Nordic ASYG14KPCA 4,0 kW', category: 'varmepumpe', brand: 'Fujitsu', type: 'luft-luft', capacity: '4,0 kW', priceRange: '28 000 - 38 000 kr', imageUrl: productImages.heatPumpModern },
+
+    // BUDERUS
+    { name: 'Buderus Logatherm WLW196i luft/vann 6 kW', category: 'varmepumpe', brand: 'Buderus', type: 'luft-vann', capacity: '6 kW', priceRange: '90 000 - 130 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Buderus Logatherm WLW196i luft/vann 9 kW', category: 'varmepumpe', brand: 'Buderus', type: 'luft-vann', capacity: '9 kW', priceRange: '100 000 - 140 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Buderus Logatherm WLW196i luft/vann 14 kW', category: 'varmepumpe', brand: 'Buderus', type: 'luft-vann', capacity: '14 kW', priceRange: '110 000 - 150 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Buderus Logatherm WPS bergvarme 8 kW', category: 'varmepumpe', brand: 'Buderus', type: 'bergvarme', capacity: '8 kW', priceRange: '120 000 - 175 000 kr', imageUrl: productImages.heatPumpGround },
+    { name: 'Buderus Logatherm WPS bergvarme 12 kW', category: 'varmepumpe', brand: 'Buderus', type: 'bergvarme', capacity: '12 kW', priceRange: '130 000 - 185 000 kr', imageUrl: productImages.heatPumpGround },
+
+    // NIBE (tilleggsmodeller)
+    { name: 'Nibe F2030 luft/luft 3 kW', category: 'varmepumpe', brand: 'Nibe', type: 'luft-luft', capacity: '3 kW', priceRange: '22 000 - 32 000 kr', imageUrl: productImages.heatPumpIndoor },
+    { name: 'Nibe F2030 luft/luft 6 kW', category: 'varmepumpe', brand: 'Nibe', type: 'luft-luft', capacity: '6 kW', priceRange: '26 000 - 36 000 kr', imageUrl: productImages.heatPumpIndoor },
+    { name: 'Nibe F2026 luft/luft 8 kW', category: 'varmepumpe', brand: 'Nibe', type: 'luft-luft', capacity: '8 kW', priceRange: '30 000 - 40 000 kr', imageUrl: productImages.heatPumpIndoor },
+    { name: 'Nibe F2040 luft/vann 6 kW', category: 'varmepumpe', brand: 'Nibe', type: 'luft-vann', capacity: '6 kW', priceRange: '85 000 - 125 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Nibe F2040 luft/vann 10 kW', category: 'varmepumpe', brand: 'Nibe', type: 'luft-vann', capacity: '10 kW', priceRange: '95 000 - 135 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Nibe F1145 bergvarme 5 kW', category: 'varmepumpe', brand: 'Nibe', type: 'bergvarme', capacity: '5 kW', priceRange: '105 000 - 160 000 kr', imageUrl: productImages.heatPumpGround },
+    { name: 'Nibe F1145 bergvarme 8 kW', category: 'varmepumpe', brand: 'Nibe', type: 'bergvarme', capacity: '8 kW', priceRange: '115 000 - 170 000 kr', imageUrl: productImages.heatPumpGround },
+    { name: 'Nibe F1145 bergvarme 10 kW', category: 'varmepumpe', brand: 'Nibe', type: 'bergvarme', capacity: '10 kW', priceRange: '125 000 - 180 000 kr', imageUrl: productImages.heatPumpGround },
+    { name: 'Nibe F1226 bergvarme 6 kW', category: 'varmepumpe', brand: 'Nibe', type: 'bergvarme', capacity: '6 kW', priceRange: '110 000 - 165 000 kr', imageUrl: productImages.heatPumpGround },
+    { name: 'Nibe F1226 bergvarme 10 kW', category: 'varmepumpe', brand: 'Nibe', type: 'bergvarme', capacity: '10 kW', priceRange: '125 000 - 180 000 kr', imageUrl: productImages.heatPumpGround },
+
+    // MITSUBISHI ELECTRIC (tilleggsmodeller)
+    { name: 'Mitsubishi MSZ-FH25VE luft/luft 2,5 kW', category: 'varmepumpe', brand: 'Mitsubishi Electric', type: 'luft-luft', capacity: '2,5 kW', priceRange: '26 000 - 36 000 kr', imageUrl: productImages.heatPumpMitsubishi },
+    { name: 'Mitsubishi MSZ-FH35VE luft/luft 3,5 kW', category: 'varmepumpe', brand: 'Mitsubishi Electric', type: 'luft-luft', capacity: '3,5 kW', priceRange: '29 000 - 39 000 kr', imageUrl: productImages.heatPumpMitsubishi },
+    { name: 'Mitsubishi MSZ-HR25VF luft/luft 2,5 kW', category: 'varmepumpe', brand: 'Mitsubishi Electric', type: 'luft-luft', capacity: '2,5 kW', priceRange: '28 000 - 40 000 kr', imageUrl: productImages.heatPumpMitsubishi },
+    { name: 'Mitsubishi MSZ-HR35VF luft/luft 3,5 kW', category: 'varmepumpe', brand: 'Mitsubishi Electric', type: 'luft-luft', capacity: '3,5 kW', priceRange: '31 000 - 43 000 kr', imageUrl: productImages.heatPumpMitsubishi },
+    { name: 'Mitsubishi Ecodan luft/vann 6 kW', category: 'varmepumpe', brand: 'Mitsubishi Electric', type: 'luft-vann', capacity: '6 kW', priceRange: '90 000 - 130 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Mitsubishi Ecodan luft/vann 14 kW', category: 'varmepumpe', brand: 'Mitsubishi Electric', type: 'luft-vann', capacity: '14 kW', priceRange: '115 000 - 155 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Mitsubishi Zubadan luft/vann 8 kW', category: 'varmepumpe', brand: 'Mitsubishi Electric', type: 'luft-vann', capacity: '8 kW', priceRange: '105 000 - 150 000 kr', imageUrl: productImages.heatPumpAirWater },
+
+    // PANASONIC (tilleggsmodeller)
+    { name: 'Panasonic Aquarea T-CAP luft/vann 5 kW', category: 'varmepumpe', brand: 'Panasonic', type: 'luft-vann', capacity: '5 kW', priceRange: '90 000 - 130 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Panasonic Aquarea T-CAP luft/vann 7 kW', category: 'varmepumpe', brand: 'Panasonic', type: 'luft-vann', capacity: '7 kW', priceRange: '95 000 - 135 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Panasonic Aquarea T-CAP luft/vann 16 kW', category: 'varmepumpe', brand: 'Panasonic', type: 'luft-vann', capacity: '16 kW', priceRange: '120 000 - 160 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Panasonic Etherea CS-Z20XKEW 2,0 kW', category: 'varmepumpe', brand: 'Panasonic', type: 'luft-luft', capacity: '2,0 kW', priceRange: '26 000 - 38 000 kr', imageUrl: productImages.heatPumpModern },
+    { name: 'Panasonic Etherea CS-Z71XKEW 7,1 kW', category: 'varmepumpe', brand: 'Panasonic', type: 'luft-luft', capacity: '7,1 kW', priceRange: '40 000 - 52 000 kr', imageUrl: productImages.heatPumpModern },
+    { name: 'Panasonic Nordic CS-XZ25ZKEW 2,5 kW', category: 'varmepumpe', brand: 'Panasonic', type: 'luft-luft', capacity: '2,5 kW', priceRange: '24 000 - 34 000 kr', imageUrl: productImages.heatPumpModern },
+
+    // DAIKIN (tilleggsmodeller)
+    { name: 'Daikin Altherma 3 luft/vann 6 kW', category: 'varmepumpe', brand: 'Daikin', type: 'luft-vann', capacity: '6 kW', priceRange: '100 000 - 140 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Daikin Altherma 3 luft/vann 8 kW', category: 'varmepumpe', brand: 'Daikin', type: 'luft-vann', capacity: '8 kW', priceRange: '105 000 - 145 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Daikin Altherma 3 luft/vann 16 kW', category: 'varmepumpe', brand: 'Daikin', type: 'luft-vann', capacity: '16 kW', priceRange: '125 000 - 165 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Daikin Perfera FTXM42R 4,2 kW', category: 'varmepumpe', brand: 'Daikin', type: 'luft-luft', capacity: '4,2 kW', priceRange: '30 000 - 40 000 kr', imageUrl: productImages.heatPumpSplit },
+    { name: 'Daikin Perfera FTXM50R 5,0 kW', category: 'varmepumpe', brand: 'Daikin', type: 'luft-luft', capacity: '5,0 kW', priceRange: '32 000 - 44 000 kr', imageUrl: productImages.heatPumpSplit },
+    { name: 'Daikin Ururu Sarara FTXZ25N 2,5 kW', category: 'varmepumpe', brand: 'Daikin', type: 'luft-luft', capacity: '2,5 kW', priceRange: '35 000 - 48 000 kr', imageUrl: productImages.heatPumpSplit },
+    { name: 'Daikin Ururu Sarara FTXZ35N 3,5 kW', category: 'varmepumpe', brand: 'Daikin', type: 'luft-luft', capacity: '3,5 kW', priceRange: '38 000 - 52 000 kr', imageUrl: productImages.heatPumpSplit },
+
+    // LG (tilleggsmodeller)
+    { name: 'LG Therma V Monobloc luft/vann 7 kW', category: 'varmepumpe', brand: 'LG', type: 'luft-vann', capacity: '7 kW', priceRange: '90 000 - 130 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'LG Therma V Monobloc luft/vann 14 kW', category: 'varmepumpe', brand: 'LG', type: 'luft-vann', capacity: '14 kW', priceRange: '110 000 - 150 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'LG Therma V Monobloc luft/vann 16 kW', category: 'varmepumpe', brand: 'LG', type: 'luft-vann', capacity: '16 kW', priceRange: '115 000 - 155 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'LG DualCool PC18SQ 5,0 kW', category: 'varmepumpe', brand: 'LG', type: 'luft-luft', capacity: '5,0 kW', priceRange: '26 000 - 36 000 kr', imageUrl: productImages.heatPumpLG },
+    { name: 'LG DualCool PC24SQ 7,0 kW', category: 'varmepumpe', brand: 'LG', type: 'luft-luft', capacity: '7,0 kW', priceRange: '30 000 - 42 000 kr', imageUrl: productImages.heatPumpLG },
+
+    // SAMSUNG (tilleggsmodeller)
+    { name: 'Samsung WindFree Avant 5,0 kW', category: 'varmepumpe', brand: 'Samsung', type: 'luft-luft', capacity: '5,0 kW', priceRange: '32 000 - 44 000 kr', imageUrl: productImages.heatPumpModern },
+    { name: 'Samsung WindFree Avant 7,0 kW', category: 'varmepumpe', brand: 'Samsung', type: 'luft-luft', capacity: '7,0 kW', priceRange: '36 000 - 50 000 kr', imageUrl: productImages.heatPumpModern },
+    { name: 'Samsung AR09 2,5 kW', category: 'varmepumpe', brand: 'Samsung', type: 'luft-luft', capacity: '2,5 kW', priceRange: '22 000 - 32 000 kr', imageUrl: productImages.heatPumpModern },
+    { name: 'Samsung AR12 3,5 kW', category: 'varmepumpe', brand: 'Samsung', type: 'luft-luft', capacity: '3,5 kW', priceRange: '24 000 - 34 000 kr', imageUrl: productImages.heatPumpModern },
+
+    // BOSCH (tilleggsmodeller)
+    { name: 'Bosch Compress 3000 luft/vann 10 kW', category: 'varmepumpe', brand: 'Bosch', type: 'luft-vann', capacity: '10 kW', priceRange: '100 000 - 140 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Bosch Compress 6000 luft/vann 13 kW', category: 'varmepumpe', brand: 'Bosch', type: 'luft-vann', capacity: '13 kW', priceRange: '110 000 - 150 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Bosch Compress 7000i luft/vann 11 kW', category: 'varmepumpe', brand: 'Bosch', type: 'luft-vann', capacity: '11 kW', priceRange: '115 000 - 155 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Bosch Climate 5000 luft/luft 3,5 kW', category: 'varmepumpe', brand: 'Bosch', type: 'luft-luft', capacity: '3,5 kW', priceRange: '24 000 - 34 000 kr', imageUrl: productImages.heatPumpHVAC },
+    { name: 'Bosch Climate 8500 luft/luft 5,0 kW', category: 'varmepumpe', brand: 'Bosch', type: 'luft-luft', capacity: '5,0 kW', priceRange: '28 000 - 38 000 kr', imageUrl: productImages.heatPumpHVAC },
+
+    // WOLF
+    { name: 'Wolf CHA Monoblock luft/vann 10 kW', category: 'varmepumpe', brand: 'Wolf', type: 'luft-vann', capacity: '10 kW', priceRange: '105 000 - 145 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Wolf CHA Monoblock luft/vann 14 kW', category: 'varmepumpe', brand: 'Wolf', type: 'luft-vann', capacity: '14 kW', priceRange: '115 000 - 155 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Wolf BWL-1 bergvarme 8 kW', category: 'varmepumpe', brand: 'Wolf', type: 'bergvarme', capacity: '8 kW', priceRange: '120 000 - 175 000 kr', imageUrl: productImages.heatPumpGround },
+    { name: 'Wolf BWL-1 bergvarme 10 kW', category: 'varmepumpe', brand: 'Wolf', type: 'bergvarme', capacity: '10 kW', priceRange: '130 000 - 185 000 kr', imageUrl: productImages.heatPumpGround },
+
+    // HELIOTHERM
+    { name: 'Heliotherm HP-L luft/vann 9 kW', category: 'varmepumpe', brand: 'Heliotherm', type: 'luft-vann', capacity: '9 kW', priceRange: '95 000 - 135 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Heliotherm HP-L luft/vann 12 kW', category: 'varmepumpe', brand: 'Heliotherm', type: 'luft-vann', capacity: '12 kW', priceRange: '105 000 - 145 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Heliotherm HP-S bergvarme 10 kW', category: 'varmepumpe', brand: 'Heliotherm', type: 'bergvarme', capacity: '10 kW', priceRange: '125 000 - 180 000 kr', imageUrl: productImages.heatPumpGround },
+    { name: 'Heliotherm HP-S bergvarme 15 kW', category: 'varmepumpe', brand: 'Heliotherm', type: 'bergvarme', capacity: '15 kW', priceRange: '140 000 - 200 000 kr', imageUrl: productImages.heatPumpGround },
+
+    // GREE (tilleggsmodeller)
+    { name: 'Gree Versati II luft/vann 8 kW', category: 'varmepumpe', brand: 'Gree', type: 'luft-vann', capacity: '8 kW', priceRange: '85 000 - 120 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Gree Versati II luft/vann 12 kW', category: 'varmepumpe', brand: 'Gree', type: 'luft-vann', capacity: '12 kW', priceRange: '95 000 - 130 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Gree Crown 7,0 kW', category: 'varmepumpe', brand: 'Gree', type: 'luft-luft', capacity: '7,0 kW', priceRange: '24 000 - 34 000 kr', imageUrl: productImages.heatPumpIndoor },
+    { name: 'Gree U-Crown 2,6 kW', category: 'varmepumpe', brand: 'Gree', type: 'luft-luft', capacity: '2,6 kW', priceRange: '20 000 - 28 000 kr', imageUrl: productImages.heatPumpIndoor },
+
+    // CARRIER (tilleggsmodeller)
+    { name: 'Carrier AquaSnap luft/vann 10 kW', category: 'varmepumpe', brand: 'Carrier', type: 'luft-vann', capacity: '10 kW', priceRange: '100 000 - 140 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Carrier AquaSnap luft/vann 14 kW', category: 'varmepumpe', brand: 'Carrier', type: 'luft-vann', capacity: '14 kW', priceRange: '110 000 - 150 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Carrier Pearl 3,5 kW', category: 'varmepumpe', brand: 'Carrier', type: 'luft-luft', capacity: '3,5 kW', priceRange: '26 000 - 36 000 kr', imageUrl: productImages.heatPumpSplit },
+    { name: 'Carrier Pearl 5,0 kW', category: 'varmepumpe', brand: 'Carrier', type: 'luft-luft', capacity: '5,0 kW', priceRange: '28 000 - 38 000 kr', imageUrl: productImages.heatPumpSplit },
+
+    // THERMIA (tilleggsmodeller)
+    { name: 'Thermia Atec luft/vann 6 kW', category: 'varmepumpe', brand: 'Thermia', type: 'luft-vann', capacity: '6 kW', priceRange: '85 000 - 125 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Thermia Atec luft/vann 16 kW', category: 'varmepumpe', brand: 'Thermia', type: 'luft-vann', capacity: '16 kW', priceRange: '110 000 - 150 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'Thermia Robust bergvarme 6 kW', category: 'varmepumpe', brand: 'Thermia', type: 'bergvarme', capacity: '6 kW', priceRange: '120 000 - 180 000 kr', imageUrl: productImages.heatPumpGround },
+    { name: 'Thermia Robust bergvarme 15 kW', category: 'varmepumpe', brand: 'Thermia', type: 'bergvarme', capacity: '15 kW', priceRange: '150 000 - 210 000 kr', imageUrl: productImages.heatPumpGround },
+
+    // CTC (tilleggsmodeller)
+    { name: 'CTC EcoAir luft/vann 8 kW', category: 'varmepumpe', brand: 'CTC', type: 'luft-vann', capacity: '8 kW', priceRange: '90 000 - 130 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'CTC EcoAir luft/vann 12 kW', category: 'varmepumpe', brand: 'CTC', type: 'luft-vann', capacity: '12 kW', priceRange: '100 000 - 140 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'CTC EcoPart i430 bergvarme 6 kW', category: 'varmepumpe', brand: 'CTC', type: 'bergvarme', capacity: '6 kW', priceRange: '95 000 - 145 000 kr', imageUrl: productImages.heatPumpGround },
+    { name: 'CTC EcoPart i430 bergvarme 10 kW', category: 'varmepumpe', brand: 'CTC', type: 'bergvarme', capacity: '10 kW', priceRange: '115 000 - 165 000 kr', imageUrl: productImages.heatPumpGround },
+    { name: 'CTC EcoZenith bergvarme 6 kW', category: 'varmepumpe', brand: 'CTC', type: 'bergvarme', capacity: '6 kW', priceRange: '105 000 - 155 000 kr', imageUrl: productImages.heatPumpGround },
+    { name: 'CTC EcoZenith bergvarme 12 kW', category: 'varmepumpe', brand: 'CTC', type: 'bergvarme', capacity: '12 kW', priceRange: '120 000 - 170 000 kr', imageUrl: productImages.heatPumpGround },
+
+    // IVT (tilleggsmodeller)
+    { name: 'IVT AirX luft/vann 5 kW', category: 'varmepumpe', brand: 'IVT', type: 'luft-vann', capacity: '5 kW', priceRange: '75 000 - 115 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'IVT AirX luft/vann 14 kW', category: 'varmepumpe', brand: 'IVT', type: 'luft-vann', capacity: '14 kW', priceRange: '100 000 - 140 000 kr', imageUrl: productImages.heatPumpAirWater },
+    { name: 'IVT Greenline HE bergvarme 4 kW', category: 'varmepumpe', brand: 'IVT', type: 'bergvarme', capacity: '4 kW', priceRange: '65 000 - 95 000 kr', imageUrl: productImages.heatPumpGround },
+    { name: 'IVT Greenline HE bergvarme 12 kW', category: 'varmepumpe', brand: 'IVT', type: 'bergvarme', capacity: '12 kW', priceRange: '95 000 - 135 000 kr', imageUrl: productImages.heatPumpGround },
+    { name: 'IVT Nordic bergvarme 8 kW', category: 'varmepumpe', brand: 'IVT', type: 'bergvarme', capacity: '8 kW', priceRange: '85 000 - 125 000 kr', imageUrl: productImages.heatPumpGround },
+    { name: 'IVT Nordic bergvarme 16 kW', category: 'varmepumpe', brand: 'IVT', type: 'bergvarme', capacity: '16 kW', priceRange: '105 000 - 145 000 kr', imageUrl: productImages.heatPumpGround },
   ],
 
   // ==========================================
   // BADEROMSRENOVERING (60+ produkter)
   // ==========================================
-  'Baderomsrenovering': [
+  'baderomsrenovering': [
     // SERVANTER
-    { name: 'Porsgrunn Kvist servant 60 cm', category: 'Baderomsrenovering', brand: 'Porsgrunn', type: 'servant', priceRange: '3 000 - 5 000 kr', imageUrl: productImages.bathroomSink, popular: true },
-    { name: 'Porsgrunn Kvist servant 80 cm', category: 'Baderomsrenovering', brand: 'Porsgrunn', type: 'servant', priceRange: '3 500 - 5 500 kr', imageUrl: productImages.bathroomSink },
-    { name: 'Porsgrunn Repose servant 50 cm', category: 'Baderomsrenovering', brand: 'Porsgrunn', type: 'servant', priceRange: '2 500 - 4 000 kr', imageUrl: productImages.bathroomSink },
-    { name: 'Villeroy & Boch Subway 3.0 servant 60 cm', category: 'Baderomsrenovering', brand: 'Villeroy & Boch', type: 'servant', priceRange: '4 500 - 7 000 kr', imageUrl: productImages.bathroomSink, popular: true },
-    { name: 'Villeroy & Boch Architectura servant 55 cm', category: 'Baderomsrenovering', brand: 'Villeroy & Boch', type: 'servant', priceRange: '3 500 - 5 500 kr', imageUrl: productImages.bathroomSink },
-    { name: 'Duravit D-Code servant 60 cm', category: 'Baderomsrenovering', brand: 'Duravit', type: 'servant', priceRange: '3 000 - 5 000 kr', imageUrl: productImages.bathroomSink },
-    { name: 'Gustavsberg Artic servant 60 cm', category: 'Baderomsrenovering', brand: 'Gustavsberg', type: 'servant', priceRange: '2 800 - 4 500 kr', imageUrl: productImages.bathroomSink },
-    { name: 'IDO Glow servant 61 cm', category: 'Baderomsrenovering', brand: 'IDO', type: 'servant', priceRange: '2 500 - 4 000 kr', imageUrl: productImages.bathroomSink },
+    { name: 'Porsgrunn Kvist servant 60 cm', category: 'baderomsrenovering', brand: 'Porsgrunn', type: 'servant', priceRange: '3 000 - 5 000 kr', imageUrl: productImages.bathroomSink, popular: true },
+    { name: 'Porsgrunn Kvist servant 80 cm', category: 'baderomsrenovering', brand: 'Porsgrunn', type: 'servant', priceRange: '3 500 - 5 500 kr', imageUrl: productImages.bathroomSink },
+    { name: 'Porsgrunn Repose servant 50 cm', category: 'baderomsrenovering', brand: 'Porsgrunn', type: 'servant', priceRange: '2 500 - 4 000 kr', imageUrl: productImages.bathroomSink },
+    { name: 'Villeroy & Boch Subway 3.0 servant 60 cm', category: 'baderomsrenovering', brand: 'Villeroy & Boch', type: 'servant', priceRange: '4 500 - 7 000 kr', imageUrl: productImages.bathroomSink, popular: true },
+    { name: 'Villeroy & Boch Architectura servant 55 cm', category: 'baderomsrenovering', brand: 'Villeroy & Boch', type: 'servant', priceRange: '3 500 - 5 500 kr', imageUrl: productImages.bathroomSink },
+    { name: 'Duravit D-Code servant 60 cm', category: 'baderomsrenovering', brand: 'Duravit', type: 'servant', priceRange: '3 000 - 5 000 kr', imageUrl: productImages.bathroomSink },
+    { name: 'Gustavsberg Artic servant 60 cm', category: 'baderomsrenovering', brand: 'Gustavsberg', type: 'servant', priceRange: '2 800 - 4 500 kr', imageUrl: productImages.bathroomSink },
+    { name: 'IDO Glow servant 61 cm', category: 'baderomsrenovering', brand: 'IDO', type: 'servant', priceRange: '2 500 - 4 000 kr', imageUrl: productImages.bathroomSink },
 
     // TOALETTER
-    { name: 'Villeroy & Boch O.novo toalett', category: 'Baderomsrenovering', brand: 'Villeroy & Boch', type: 'toalett', priceRange: '4 000 - 6 000 kr', imageUrl: productImages.toilet, popular: true },
-    { name: 'Villeroy & Boch Subway 2.0 toalett', category: 'Baderomsrenovering', brand: 'Villeroy & Boch', type: 'toalett', priceRange: '5 000 - 7 500 kr', imageUrl: productImages.toilet },
-    { name: 'IDO Seven D toalett', category: 'Baderomsrenovering', brand: 'IDO', type: 'toalett', priceRange: '3 500 - 5 500 kr', imageUrl: productImages.toilet, popular: true },
-    { name: 'IDO Glow Rimfree toalett', category: 'Baderomsrenovering', brand: 'IDO', type: 'toalett', priceRange: '4 000 - 6 500 kr', imageUrl: productImages.toilet },
-    { name: 'Geberit Sigma innfellingstoalett', category: 'Baderomsrenovering', brand: 'Geberit', type: 'toalett', priceRange: '5 000 - 8 000 kr', imageUrl: productImages.toilet },
-    { name: 'Ifö Spira toalett', category: 'Baderomsrenovering', brand: 'Ifö', type: 'toalett', priceRange: '3 000 - 4 500 kr', imageUrl: productImages.toilet },
-    { name: 'Ifö Sign toalett Rimfree', category: 'Baderomsrenovering', brand: 'Ifö', type: 'toalett', priceRange: '3 500 - 5 500 kr', imageUrl: productImages.toilet },
-    { name: 'Gustavsberg Nordic toalett', category: 'Baderomsrenovering', brand: 'Gustavsberg', type: 'toalett', priceRange: '3 200 - 5 000 kr', imageUrl: productImages.toilet },
-    { name: 'Duravit D-Code toalett', category: 'Baderomsrenovering', brand: 'Duravit', type: 'toalett', priceRange: '4 000 - 6 000 kr', imageUrl: productImages.toilet },
+    { name: 'Villeroy & Boch O.novo toalett', category: 'baderomsrenovering', brand: 'Villeroy & Boch', type: 'toalett', priceRange: '4 000 - 6 000 kr', imageUrl: productImages.toilet, popular: true },
+    { name: 'Villeroy & Boch Subway 2.0 toalett', category: 'baderomsrenovering', brand: 'Villeroy & Boch', type: 'toalett', priceRange: '5 000 - 7 500 kr', imageUrl: productImages.toilet },
+    { name: 'IDO Seven D toalett', category: 'baderomsrenovering', brand: 'IDO', type: 'toalett', priceRange: '3 500 - 5 500 kr', imageUrl: productImages.toilet, popular: true },
+    { name: 'IDO Glow Rimfree toalett', category: 'baderomsrenovering', brand: 'IDO', type: 'toalett', priceRange: '4 000 - 6 500 kr', imageUrl: productImages.toilet },
+    { name: 'Geberit Sigma innfellingstoalett', category: 'baderomsrenovering', brand: 'Geberit', type: 'toalett', priceRange: '5 000 - 8 000 kr', imageUrl: productImages.toilet },
+    { name: 'Ifö Spira toalett', category: 'baderomsrenovering', brand: 'Ifö', type: 'toalett', priceRange: '3 000 - 4 500 kr', imageUrl: productImages.toilet },
+    { name: 'Ifö Sign toalett Rimfree', category: 'baderomsrenovering', brand: 'Ifö', type: 'toalett', priceRange: '3 500 - 5 500 kr', imageUrl: productImages.toilet },
+    { name: 'Gustavsberg Nordic toalett', category: 'baderomsrenovering', brand: 'Gustavsberg', type: 'toalett', priceRange: '3 200 - 5 000 kr', imageUrl: productImages.toilet },
+    { name: 'Duravit D-Code toalett', category: 'baderomsrenovering', brand: 'Duravit', type: 'toalett', priceRange: '4 000 - 6 000 kr', imageUrl: productImages.toilet },
 
     // DUSJSETT
-    { name: 'Grohe Eurosmart dusjsett', category: 'Baderomsrenovering', brand: 'Grohe', type: 'dusjsett', priceRange: '2 500 - 4 000 kr', imageUrl: productImages.showerHead, popular: true },
-    { name: 'Grohe Tempesta dusjsett', category: 'Baderomsrenovering', brand: 'Grohe', type: 'dusjsett', priceRange: '2 000 - 3 500 kr', imageUrl: productImages.showerHead },
-    { name: 'Grohe Rainshower dusjsett', category: 'Baderomsrenovering', brand: 'Grohe', type: 'dusjsett', priceRange: '3 500 - 5 500 kr', imageUrl: productImages.showerHead },
-    { name: 'Mora Armatur Inxx dusjsett', category: 'Baderomsrenovering', brand: 'Mora', type: 'dusjsett', priceRange: '2 500 - 4 500 kr', imageUrl: productImages.showerHead },
-    { name: 'Mora MMIX dusjsett', category: 'Baderomsrenovering', brand: 'Mora', type: 'dusjsett', priceRange: '2 200 - 3 800 kr', imageUrl: productImages.showerHead },
-    { name: 'Oras Safira dusjsett', category: 'Baderomsrenovering', brand: 'Oras', type: 'dusjsett', priceRange: '2 000 - 3 500 kr', imageUrl: productImages.showerHead },
-    { name: 'Hansgrohe Croma dusjsett', category: 'Baderomsrenovering', brand: 'Hansgrohe', type: 'dusjsett', priceRange: '3 000 - 5 000 kr', imageUrl: productImages.showerHead },
+    { name: 'Grohe Eurosmart dusjsett', category: 'baderomsrenovering', brand: 'Grohe', type: 'dusjsett', priceRange: '2 500 - 4 000 kr', imageUrl: productImages.showerHead, popular: true },
+    { name: 'Grohe Tempesta dusjsett', category: 'baderomsrenovering', brand: 'Grohe', type: 'dusjsett', priceRange: '2 000 - 3 500 kr', imageUrl: productImages.showerHead },
+    { name: 'Grohe Rainshower dusjsett', category: 'baderomsrenovering', brand: 'Grohe', type: 'dusjsett', priceRange: '3 500 - 5 500 kr', imageUrl: productImages.showerHead },
+    { name: 'Mora Armatur Inxx dusjsett', category: 'baderomsrenovering', brand: 'Mora', type: 'dusjsett', priceRange: '2 500 - 4 500 kr', imageUrl: productImages.showerHead },
+    { name: 'Mora MMIX dusjsett', category: 'baderomsrenovering', brand: 'Mora', type: 'dusjsett', priceRange: '2 200 - 3 800 kr', imageUrl: productImages.showerHead },
+    { name: 'Oras Safira dusjsett', category: 'baderomsrenovering', brand: 'Oras', type: 'dusjsett', priceRange: '2 000 - 3 500 kr', imageUrl: productImages.showerHead },
+    { name: 'Hansgrohe Croma dusjsett', category: 'baderomsrenovering', brand: 'Hansgrohe', type: 'dusjsett', priceRange: '3 000 - 5 000 kr', imageUrl: productImages.showerHead },
 
     // BLANDEBATTERIER
-    { name: 'Oras Safira baderomsbatteri', category: 'Baderomsrenovering', brand: 'Oras', type: 'batteri', priceRange: '2 000 - 3 500 kr', imageUrl: productImages.bathroomFaucet, popular: true },
-    { name: 'Oras Inspera baderomsbatteri', category: 'Baderomsrenovering', brand: 'Oras', type: 'batteri', priceRange: '2 500 - 4 000 kr', imageUrl: productImages.bathroomFaucet },
-    { name: 'Grohe Eurosmart baderomsbatteri', category: 'Baderomsrenovering', brand: 'Grohe', type: 'batteri', priceRange: '2 200 - 3 800 kr', imageUrl: productImages.bathroomFaucet },
-    { name: 'Grohe Euroeco baderomsbatteri', category: 'Baderomsrenovering', brand: 'Grohe', type: 'batteri', priceRange: '1 800 - 3 000 kr', imageUrl: productImages.bathroomFaucet },
-    { name: 'Mora Armatur Inxx baderomsbatteri', category: 'Baderomsrenovering', brand: 'Mora', type: 'batteri', priceRange: '2 300 - 3 800 kr', imageUrl: productImages.bathroomFaucet },
-    { name: 'Mora MMIX baderomsbatteri', category: 'Baderomsrenovering', brand: 'Mora', type: 'batteri', priceRange: '2 000 - 3 500 kr', imageUrl: productImages.bathroomFaucet },
-    { name: 'Hansgrohe Focus baderomsbatteri', category: 'Baderomsrenovering', brand: 'Hansgrohe', type: 'batteri', priceRange: '2 500 - 4 200 kr', imageUrl: productImages.bathroomFaucet },
+    { name: 'Oras Safira baderomsbatteri', category: 'baderomsrenovering', brand: 'Oras', type: 'batteri', priceRange: '2 000 - 3 500 kr', imageUrl: productImages.bathroomFaucet, popular: true },
+    { name: 'Oras Inspera baderomsbatteri', category: 'baderomsrenovering', brand: 'Oras', type: 'batteri', priceRange: '2 500 - 4 000 kr', imageUrl: productImages.bathroomFaucet },
+    { name: 'Grohe Eurosmart baderomsbatteri', category: 'baderomsrenovering', brand: 'Grohe', type: 'batteri', priceRange: '2 200 - 3 800 kr', imageUrl: productImages.bathroomFaucet },
+    { name: 'Grohe Euroeco baderomsbatteri', category: 'baderomsrenovering', brand: 'Grohe', type: 'batteri', priceRange: '1 800 - 3 000 kr', imageUrl: productImages.bathroomFaucet },
+    { name: 'Mora Armatur Inxx baderomsbatteri', category: 'baderomsrenovering', brand: 'Mora', type: 'batteri', priceRange: '2 300 - 3 800 kr', imageUrl: productImages.bathroomFaucet },
+    { name: 'Mora MMIX baderomsbatteri', category: 'baderomsrenovering', brand: 'Mora', type: 'batteri', priceRange: '2 000 - 3 500 kr', imageUrl: productImages.bathroomFaucet },
+    { name: 'Hansgrohe Focus baderomsbatteri', category: 'baderomsrenovering', brand: 'Hansgrohe', type: 'batteri', priceRange: '2 500 - 4 200 kr', imageUrl: productImages.bathroomFaucet },
 
     // FLIS OG KLINKER
-    { name: 'Baderomsflis Hvit Matt 30x60 cm', category: 'Baderomsrenovering', type: 'flis', priceRange: '300 - 500 kr/m²', imageUrl: productImages.bathroomTiles, popular: true },
-    { name: 'Baderomsflis Grå Blank 25x50 cm', category: 'Baderomsrenovering', type: 'flis', priceRange: '250 - 450 kr/m²', imageUrl: productImages.bathroomTiles },
-    { name: 'Baderomsflis Marmor-look 60x60 cm', category: 'Baderomsrenovering', type: 'flis', priceRange: '500 - 800 kr/m²', imageUrl: productImages.bathroomTiles },
-    { name: 'Baderomsflis Betong-look 30x90 cm', category: 'Baderomsrenovering', type: 'flis', priceRange: '400 - 700 kr/m²', imageUrl: productImages.bathroomTiles },
-    { name: 'Mosaikk Hvit 30x30 cm', category: 'Baderomsrenovering', type: 'flis', priceRange: '350 - 600 kr/m²', imageUrl: productImages.bathroomTiles },
-    { name: 'Gulvflis Antrasitt 30x30 cm', category: 'Baderomsrenovering', type: 'flis', priceRange: '280 - 500 kr/m²', imageUrl: productImages.bathroomTiles },
-    { name: 'Klinker Svart Matt 10x10 cm', category: 'Baderomsrenovering', type: 'flis', priceRange: '250 - 450 kr/m²', imageUrl: productImages.bathroomTiles },
+    { name: 'Baderomsflis Hvit Matt 30x60 cm', category: 'baderomsrenovering', type: 'flis', priceRange: '300 - 500 kr/m²', imageUrl: productImages.bathroomTiles, popular: true },
+    { name: 'Baderomsflis Grå Blank 25x50 cm', category: 'baderomsrenovering', type: 'flis', priceRange: '250 - 450 kr/m²', imageUrl: productImages.bathroomTiles },
+    { name: 'Baderomsflis Marmor-look 60x60 cm', category: 'baderomsrenovering', type: 'flis', priceRange: '500 - 800 kr/m²', imageUrl: productImages.bathroomTiles },
+    { name: 'Baderomsflis Betong-look 30x90 cm', category: 'baderomsrenovering', type: 'flis', priceRange: '400 - 700 kr/m²', imageUrl: productImages.bathroomTiles },
+    { name: 'Mosaikk Hvit 30x30 cm', category: 'baderomsrenovering', type: 'flis', priceRange: '350 - 600 kr/m²', imageUrl: productImages.bathroomTiles },
+    { name: 'Gulvflis Antrasitt 30x30 cm', category: 'baderomsrenovering', type: 'flis', priceRange: '280 - 500 kr/m²', imageUrl: productImages.bathroomTiles },
+    { name: 'Klinker Svart Matt 10x10 cm', category: 'baderomsrenovering', type: 'flis', priceRange: '250 - 450 kr/m²', imageUrl: productImages.bathroomTiles },
 
     // BADEROMSSKAP
-    { name: 'Hafa East baderomskap 60 cm hvit', category: 'Baderomsrenovering', brand: 'Hafa', type: 'skap', priceRange: '5 000 - 8 000 kr', imageUrl: productImages.bathroomSink },
-    { name: 'Hafa East baderomskap 80 cm hvit', category: 'Baderomsrenovering', brand: 'Hafa', type: 'skap', priceRange: '6 000 - 9 500 kr', imageUrl: productImages.bathroomSink },
-    { name: 'Hafa Original baderomskap 60 cm grå', category: 'Baderomsrenovering', brand: 'Hafa', type: 'skap', priceRange: '5 500 - 8 500 kr', imageUrl: productImages.bathroomSink },
-    { name: 'IDO Glow baderomsskap 61 cm hvit', category: 'Baderomsrenovering', brand: 'IDO', type: 'skap', priceRange: '4 500 - 7 000 kr', imageUrl: productImages.bathroomSink },
-    { name: 'Gustavsberg Nautic baderomsskap 60 cm', category: 'Baderomsrenovering', brand: 'Gustavsberg', type: 'skap', priceRange: '5 000 - 7 500 kr', imageUrl: productImages.bathroomSink },
+    { name: 'Hafa East baderomskap 60 cm hvit', category: 'baderomsrenovering', brand: 'Hafa', type: 'skap', priceRange: '5 000 - 8 000 kr', imageUrl: productImages.bathroomSink },
+    { name: 'Hafa East baderomskap 80 cm hvit', category: 'baderomsrenovering', brand: 'Hafa', type: 'skap', priceRange: '6 000 - 9 500 kr', imageUrl: productImages.bathroomSink },
+    { name: 'Hafa Original baderomskap 60 cm grå', category: 'baderomsrenovering', brand: 'Hafa', type: 'skap', priceRange: '5 500 - 8 500 kr', imageUrl: productImages.bathroomSink },
+    { name: 'IDO Glow baderomsskap 61 cm hvit', category: 'baderomsrenovering', brand: 'IDO', type: 'skap', priceRange: '4 500 - 7 000 kr', imageUrl: productImages.bathroomSink },
+    { name: 'Gustavsberg Nautic baderomsskap 60 cm', category: 'baderomsrenovering', brand: 'Gustavsberg', type: 'skap', priceRange: '5 000 - 7 500 kr', imageUrl: productImages.bathroomSink },
 
     // SPEIL
-    { name: 'Hafa Speil med LED-belysning 60 cm', category: 'Baderomsrenovering', brand: 'Hafa', type: 'speil', priceRange: '3 000 - 5 000 kr', imageUrl: productImages.bathroomFaucet },
-    { name: 'Hafa Speil med LED-belysning 80 cm', category: 'Baderomsrenovering', brand: 'Hafa', type: 'speil', priceRange: '3 500 - 5 500 kr', imageUrl: productImages.bathroomFaucet },
-    { name: 'IDO Speilskap 60 cm', category: 'Baderomsrenovering', brand: 'IDO', type: 'speil', priceRange: '2 500 - 4 500 kr', imageUrl: productImages.bathroomFaucet },
-    { name: 'Gustavsberg Speilskap 80 cm', category: 'Baderomsrenovering', brand: 'Gustavsberg', type: 'speil', priceRange: '3 000 - 5 000 kr', imageUrl: productImages.bathroomFaucet },
+    { name: 'Hafa Speil med LED-belysning 60 cm', category: 'baderomsrenovering', brand: 'Hafa', type: 'speil', priceRange: '3 000 - 5 000 kr', imageUrl: productImages.bathroomFaucet },
+    { name: 'Hafa Speil med LED-belysning 80 cm', category: 'baderomsrenovering', brand: 'Hafa', type: 'speil', priceRange: '3 500 - 5 500 kr', imageUrl: productImages.bathroomFaucet },
+    { name: 'IDO Speilskap 60 cm', category: 'baderomsrenovering', brand: 'IDO', type: 'speil', priceRange: '2 500 - 4 500 kr', imageUrl: productImages.bathroomFaucet },
+    { name: 'Gustavsberg Speilskap 80 cm', category: 'baderomsrenovering', brand: 'Gustavsberg', type: 'speil', priceRange: '3 000 - 5 000 kr', imageUrl: productImages.bathroomFaucet },
   ],
 
   // ==========================================

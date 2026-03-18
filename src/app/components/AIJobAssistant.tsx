@@ -51,10 +51,20 @@ export function AIJobAssistant({
 
   // Load questions on mount
   useEffect(() => {
-    loadQuestions();
+    if (category) {
+      loadQuestions();
+    } else {
+      // If no category, skip to questions step with empty array
+      setStep("questions");
+    }
   }, [category]);
 
   const loadQuestions = async () => {
+    if (!category) {
+      setStep("questions");
+      return;
+    }
+
     try {
       const response = await fetch(
         `https://${projectId}.supabase.co/functions/v1/make-server-8d200dba/ai/questions/${category}`,
@@ -66,7 +76,9 @@ export function AIJobAssistant({
       );
 
       if (!response.ok) {
-        throw new Error("Kunne ikke hente spørsmål");
+        const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+        console.error('Failed to fetch questions:', errorData);
+        throw new Error(errorData.error || "Kunne ikke hente spørsmål");
       }
 
       const data = await response.json();
@@ -74,7 +86,9 @@ export function AIJobAssistant({
       setStep("questions");
     } catch (err) {
       console.error("Error loading questions:", err);
-      setError("Kunne ikke laste spørsmål. Prøv igjen.");
+      // Set error but still show the form so user can continue without questions
+      setError("Kunne ikke laste spørsmål fra serveren. Du kan fortsette uten AI-assistanse.");
+      setQuestions([]); // Empty questions array
       setStep("questions"); // Show empty state
     }
   };
@@ -87,17 +101,18 @@ export function AIJobAssistant({
   };
 
   const handleNext = () => {
-    const currentQuestion = questions[currentQuestionIndex];
+    const currentQuestion = visibleQuestions[currentQuestionIndex];
     
     // Validate required fields
-    if (currentQuestion.required && !answers[currentQuestion.id]) {
+    if (currentQuestion?.required && !answers[currentQuestion.id]) {
       alert("Dette spørsmålet er påkrevd");
       return;
     }
 
-    if (currentQuestionIndex < questions.length - 1) {
+    if (currentQuestionIndex < visibleQuestions.length - 1) {
       setCurrentQuestionIndex(currentQuestionIndex + 1);
     } else {
+      // All questions answered, generate description
       generateDescription();
     }
   };
@@ -110,6 +125,15 @@ export function AIJobAssistant({
 
   const generateDescription = async () => {
     setStep("generating");
+
+    // Log what we're sending
+    console.log("🚀 SENDING TO AI:", {
+      category,
+      initialDescription,
+      initialDescriptionType: typeof initialDescription,
+      initialDescriptionValue: JSON.stringify(initialDescription),
+      answers,
+    });
 
     try {
       const response = await fetch(
@@ -129,7 +153,13 @@ export function AIJobAssistant({
       );
 
       if (!response.ok) {
-        throw new Error("Kunne ikke generere beskrivelse");
+        const errorData = await response.json().catch(() => ({ error: 'Unknown error' }));
+        console.error('❌ Failed to generate description:', {
+          status: response.status,
+          statusText: response.statusText,
+          error: errorData
+        });
+        throw new Error(errorData.error || `Server error: ${response.status}`);
       }
 
       const data = await response.json();
@@ -137,6 +167,11 @@ export function AIJobAssistant({
       console.log("📊 Category:", category);
       console.log("🎯 Secondary Jobs:", data.secondaryJobs);
       console.log("📝 Answers:", answers);
+      
+      if (!data.description) {
+        console.error("❌ No description in response:", data);
+        throw new Error("Ingen beskrivelse mottatt fra serveren");
+      }
       
       setFinalDescription(data.description);
       setBudgetEstimate(data.budgetEstimate || null);
@@ -153,7 +188,8 @@ export function AIJobAssistant({
       }
     } catch (err) {
       console.error("Error generating description:", err);
-      setError("Kunne ikke generere beskrivelse. Prøv igjen.");
+      const errorMessage = err instanceof Error ? err.message : "Ukjent feil";
+      setError(`Kunne ikke generere beskrivelse: ${errorMessage}. Vennligst prøv igjen eller gå tilbake og fyll inn beskrivelsen manuelt.`);
       setStep("questions");
     }
   };

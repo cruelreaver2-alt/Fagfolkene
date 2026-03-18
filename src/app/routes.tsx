@@ -25,6 +25,7 @@ import { CustomerProfile } from "./pages/CustomerProfile";
 import { EditCustomerProfile } from "./pages/EditCustomerProfile";
 import { SubscriptionSettings } from "./pages/SubscriptionSettings";
 import { Login } from "./pages/Login";
+import { SupplierLogin } from "./pages/SupplierLogin";
 import { Signup } from "./pages/Signup";
 import { OnboardingKunde } from "./pages/OnboardingKunde";
 import { ProtectedRoute } from "./components/ProtectedRoute";
@@ -33,6 +34,13 @@ import { NotFound } from "./pages/NotFound";
 import { ErrorBoundary } from "./pages/ErrorBoundary";
 import { Pilot } from "./pages/Pilot";
 import FacebookAssets from "./pages/FacebookAssets";
+import LogoDownload from "./pages/LogoDownload";
+import PrivacyPolicy from "./pages/PrivacyPolicy";
+import TermsOfService from "./pages/TermsOfService";
+import GDPRSettings from "./pages/GDPRSettings";
+import AdminChatPanel from "./pages/AdminChatPanel";
+import { AdminSupplierApprovals } from "./pages/AdminSupplierApprovals";
+import { FacebookAds } from "./pages/FacebookAds";
 
 export const router = createBrowserRouter([
   {
@@ -44,14 +52,22 @@ export const router = createBrowserRouter([
       { index: true, Component: Landing },
       { path: "onboarding-kunde", Component: OnboardingKunde },
       { path: "logg-inn", Component: Login },
+      { path: "leverandør-logg-inn", Component: SupplierLogin },
       { path: "registrer", Component: Signup },
       { path: "registrering", Component: Registration },
       { path: "pilot", Component: Pilot },
-      { path: "pris", Component: Pricing },
+      { path: "priser", Component: Pricing },
       { path: "admin", Component: AdminPanel },
-      { path: "admin-invites", Component: AdminInvites },
-      { path: "email-template-editor", Component: EmailTemplateEditor },
-      { path: "facebook-assets", Component: FacebookAssets },
+      { path: "admin/invitasjoner", Component: AdminInvites },
+      { path: "admin/e-post-editor", Component: EmailTemplateEditor },
+      { path: "admin/leverandør-godkjenninger", Component: AdminSupplierApprovals },
+      { path: "facebook-ressurser", Component: FacebookAssets },
+      { path: "facebook-annonsorer", Component: FacebookAds },
+      { path: "logo-nedlasting", Component: LogoDownload },
+      { path: "privacy-policy", Component: PrivacyPolicy },
+      { path: "vilkår-for-bruk", Component: TermsOfService },
+      { path: "gdpr-innstillinger", Component: GDPRSettings },
+      { path: "admin-chat-panel", Component: AdminChatPanel },
       
       // Protected routes - Customer only
       { 

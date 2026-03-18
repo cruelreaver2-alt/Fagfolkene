@@ -1,21 +1,10 @@
 import { useState } from "react";
 import { useNavigate } from "react-router";
 import { Header } from "../components/Header";
-import { Check, Star, Zap, Sparkles, Users, Brain } from "lucide-react";
+import { Check, Star, Zap, Sparkles, Users, Brain, Rocket, Award } from "lucide-react";
 
 export function Pricing() {
   const navigate = useNavigate();
-  const [selectedPlan, setSelectedPlan] = useState<string | null>(null);
-
-  const handleSelectPlan = (planId: string) => {
-    setSelectedPlan(planId);
-    // In real app, navigate to signup/payment
-    if (planId === "customer") {
-      navigate("/registrering?role=kunde");
-    } else {
-      navigate(`/registrering?role=fagfolk&plan=${planId}`);
-    }
-  };
 
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
@@ -25,11 +14,29 @@ export function Pricing() {
         {/* Hero Section */}
         <div className="text-center mb-8 md:mb-12">
           <h1 className="text-3xl md:text-4xl font-bold text-[#111827] mb-4">
-            Velg riktig plan for deg
+            Bli testpilot - 100% gratis!
           </h1>
           <p className="text-base md:text-lg text-[#6B7280] max-w-2xl mx-auto px-4">
-            Få tilgang til Norges beste håndverkere eller finn nye kunder som fagperson
+            Få tilgang til Håndtverkeren helt kostnadsfritt i testperioden
           </p>
+        </div>
+
+        {/* Pilot Call to Action */}
+        <div className="mb-12 bg-gradient-to-br from-[#17384E] to-[#2a5570] rounded-2xl p-8 text-white text-center shadow-xl">
+          <div className="flex justify-center mb-4">
+            <Rocket className="w-16 h-16 text-[#E07B3E]" />
+          </div>
+          <h2 className="text-2xl md:text-3xl font-bold mb-4">🚀 Søk testpilot-programmet nå!</h2>
+          <p className="text-lg mb-6 max-w-2xl mx-auto">
+            Vi søker 50 håndverkere som vil være med å forme Norges nye håndverkerplattform
+          </p>
+          <button
+            onClick={() => navigate("/pilot")}
+            className="bg-[#E07B3E] text-white px-8 py-4 rounded-lg font-semibold text-lg hover:bg-[#d16f35] transition-colors inline-flex items-center gap-2"
+          >
+            <Rocket className="w-5 h-5" />
+            Bli testpilot
+          </button>
         </div>
 
         {/* Customer Free Plan */}
@@ -45,7 +52,7 @@ export function Pricing() {
           <div className="max-w-2xl mx-auto px-4">
             <div className="bg-white rounded-lg border-2 border-[#E07B3E] p-6 md:p-8 relative overflow-hidden">
               <div className="absolute top-0 right-0 bg-[#E07B3E] text-white px-4 py-1 text-xs md:text-sm font-semibold">
-                ANBEFALT
+                GRATIS
               </div>
               
               <div className="mb-6">
@@ -90,7 +97,7 @@ export function Pricing() {
               </div>
 
               <button
-                onClick={() => handleSelectPlan("customer")}
+                onClick={() => navigate("/registrering?role=kunde")}
                 className="w-full h-14 bg-[#E07B3E] text-white rounded-lg font-semibold text-lg hover:bg-[#d16f35] transition-colors"
               >
                 Kom i gang gratis
@@ -99,287 +106,136 @@ export function Pricing() {
           </div>
         </div>
 
-        {/* Supplier Plans */}
+        {/* Supplier Testpilot Plan */}
         <div>
           <div className="text-center mb-8">
             <div className="inline-flex items-center gap-2 bg-gradient-to-r from-[#E07B3E] to-[#d16f35] text-white px-4 py-2 rounded-full mb-4">
               <Zap className="w-5 h-5" />
-              <span className="font-semibold">For fagfolk</span>
+              <span className="font-semibold">For fagfolk / leverandører</span>
             </div>
-            <h2 className="text-2xl font-bold text-[#111827] mb-2">Velg riktig pakke for din bedrift</h2>
+            <h2 className="text-2xl font-bold text-[#111827] mb-2">Testpilot - 100% gratis!</h2>
             <p className="text-[15px] text-[#6B7280]">
-              Alle planer inkluderer 14 dagers gratis prøveperiode
+              Ubegrenset tilgang i hele testperioden - ingen kostnader, ingen binding
             </p>
           </div>
 
-          <div className="grid md:grid-cols-3 gap-6 max-w-6xl mx-auto">
-            {/* Light Plan */}
-            <div className="bg-white rounded-lg border border-[#E5E7EB] p-6 hover:shadow-lg transition-shadow">
-              <div className="mb-6">
-                <div className="flex items-center gap-2 mb-3">
-                  <Star className="w-5 h-5 text-[#E07B3E]" />
-                  <h3 className="text-xl font-bold text-[#111827]">Fagfolk Light</h3>
+          <div className="max-w-4xl mx-auto px-4">
+            <div className="bg-white rounded-lg border-2 border-[#E07B3E] p-6 md:p-8 relative shadow-xl overflow-hidden">
+              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#E07B3E] text-white px-6 py-2 rounded-full text-sm font-semibold">
+                🚀 TESTPILOT - KUN 50 PLASSER
+              </div>
+
+              <div className="mt-8 mb-6">
+                <div className="flex items-center justify-center gap-2 mb-3">
+                  <Award className="w-8 h-8 text-[#E07B3E]" />
+                  <h3 className="text-2xl md:text-3xl font-bold text-[#111827]">Testpilot</h3>
                 </div>
-                <div className="flex items-baseline gap-2 mb-4">
-                  <span className="text-4xl font-bold text-[#17384E]">Kommer snart</span>
+                <div className="flex items-baseline justify-center gap-2 mb-4">
+                  <span className="text-5xl md:text-6xl font-bold text-[#17384E]">GRATIS</span>
                 </div>
-                <p className="text-[14px] text-[#6B7280]">
-                  Perfekt for små bedrifter som er i startfasen
+                <p className="text-center text-[15px] text-[#6B7280] max-w-2xl mx-auto">
+                  Få tilgang til alle premium-funksjoner helt kostnadsfritt i hele testperioden
                 </p>
               </div>
 
-              <div className="mb-6 pb-6 border-b border-[#E5E7EB]">
-                <div className="inline-flex items-center gap-2 bg-[#17384E] text-white px-3 py-1 rounded-full text-sm font-semibold">
-                  15 poeng / mnd
+              <div className="bg-gradient-to-r from-green-50 to-emerald-50 border-2 border-green-500 rounded-xl p-6 mb-8">
+                <div className="flex items-start gap-3">
+                  <Check className="w-6 h-6 text-green-600 flex-shrink-0 mt-1" />
+                  <div>
+                    <h4 className="font-bold text-green-900 mb-2 text-lg">
+                      ✨ Dette får du som testpilot:
+                    </h4>
+                    <div className="grid md:grid-cols-2 gap-4">
+                      <ul className="space-y-2 text-green-800">
+                        <li className="flex items-center gap-2">
+                          <Check className="w-5 h-5 text-green-600" />
+                          <span><strong>100% gratis</strong> - ingen kostnader</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <Check className="w-5 h-5 text-green-600" />
+                          <span><strong>Ubegrenset</strong> antall kunder</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <Check className="w-5 h-5 text-green-600" />
+                          <span><strong>Alle</strong> premium-funksjoner</span>
+                        </li>
+                      </ul>
+                      <ul className="space-y-2 text-green-800">
+                        <li className="flex items-center gap-2">
+                          <Check className="w-5 h-5 text-green-600" />
+                          <span><strong>Prioritert</strong> support</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <Check className="w-5 h-5 text-green-600" />
+                          <span><strong>Eksklusivt</strong> testpilot-badge</span>
+                        </li>
+                        <li className="flex items-center gap-2">
+                          <Check className="w-5 h-5 text-green-600" />
+                          <span><strong>Ingen</strong> binding</span>
+                        </li>
+                      </ul>
+                    </div>
+                  </div>
                 </div>
               </div>
 
               <div className="mb-8">
-                <p className="text-sm font-semibold text-[#111827] mb-3">Inkludert:</p>
-                <ul className="space-y-3">
-                  <li className="flex items-start gap-3">
+                <p className="text-sm font-semibold text-[#111827] mb-4">🎯 Alle funksjoner inkludert:</p>
+                <div className="grid md:grid-cols-2 gap-x-8 gap-y-3">
+                  <div className="flex items-start gap-3">
                     <Check className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                    <span className="text-[14px] text-[#111827]">15 poeng per måned</span>
-                  </li>
-                  <li className="flex items-start gap-3">
+                    <span className="text-[14px] text-[#111827]">Ubegrenset kundeforespørsler</span>
+                  </div>
+                  <div className="flex items-start gap-3">
                     <Check className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                    <span className="text-[14px] text-[#111827]">Profil i fagperson-katalog</span>
-                  </li>
-                  <li className="flex items-start gap-3">
+                    <span className="text-[14px] text-[#111827]">Profesjonell tilbudskalkulator</span>
+                  </div>
+                  <div className="flex items-start gap-3">
                     <Check className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                    <span className="text-[14px] text-[#111827] font-semibold">Forenklet tilbudsbygger</span>
-                  </li>
-                  <li className="flex items-start gap-3">
+                    <span className="text-[14px] text-[#111827]">Materialdatabase med 705+ produkter</span>
+                  </div>
+                  <div className="flex items-start gap-3">
                     <Check className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                    <span className="text-[14px] text-[#6B7280]">Manuell input av timer og materialer</span>
-                  </li>
-                  <li className="flex items-start gap-3">
+                    <span className="text-[14px] text-[#111827]">AI-assistent for tilbudsskriving</span>
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Check className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+                    <span className="text-[14px] text-[#111827]">Automatisk materialkostberegning</span>
+                  </div>
+                  <div className="flex items-start gap-3">
                     <Check className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
                     <span className="text-[14px] text-[#111827]">Chat med kunder</span>
-                  </li>
-                  <li className="flex items-start gap-3">
+                  </div>
+                  <div className="flex items-start gap-3">
                     <Check className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                    <span className="text-[14px] text-[#111827]">Grunnleggende statistikk</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <Check className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                    <span className="text-[14px] text-[#111827]">Kundeservice via e-post</span>
-                  </li>
-                </ul>
-              </div>
-
-              <button
-                onClick={() => handleSelectPlan("light")}
-                className="w-full h-12 border-2 border-[#17384E] text-[#17384E] rounded-lg font-semibold hover:bg-[#17384E] hover:text-white transition-colors"
-              >
-                Velg Light
-              </button>
-            </div>
-
-            {/* Medium Plan */}
-            <div className="bg-white rounded-lg border-2 border-[#E07B3E] p-6 relative shadow-lg">
-              <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-[#E07B3E] text-white px-4 py-1 rounded-full text-sm font-semibold">
-                POPULÆR
-              </div>
-
-              <div className="mb-6">
-                <div className="flex items-center gap-2 mb-3">
-                  <Zap className="w-5 h-5 text-[#E07B3E]" />
-                  <h3 className="text-xl font-bold text-[#111827]">Fagfolk Medium</h3>
-                </div>
-                <div className="flex items-baseline gap-2 mb-4">
-                  <span className="text-4xl font-bold text-[#17384E]">Kommer snart</span>
-                </div>
-                <p className="text-[14px] text-[#6B7280]">
-                  For voksende bedrifter som vil ha flere jobber
-                </p>
-              </div>
-
-              <div className="mb-6 pb-6 border-b border-[#E5E7EB]">
-                <div className="inline-flex items-center gap-2 bg-[#E07B3E] text-white px-3 py-1 rounded-full text-sm font-semibold">
-                  25 poeng / mnd
-                </div>
-              </div>
-
-              <div className="mb-8">
-                <p className="text-sm font-semibold text-[#111827] mb-3">Alt i Light, pluss:</p>
-                <ul className="space-y-3">
-                  <li className="flex items-start gap-3">
-                    <Check className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                    <span className="text-[14px] text-[#111827]">25 poeng per måned</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <Check className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                    <span className="text-[14px] text-[#111827] font-semibold">Porteføljesider</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <Check className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                    <span className="text-[14px] text-[#111827] font-semibold">Tilbudsbygger med ekstra felt</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <Check className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                    <span className="text-[14px] text-[#6B7280]">Manuell input av materialer (ingen database)</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <Check className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                    <span className="text-[14px] text-[#111827] font-semibold">Boligmappa integrasjon</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <Check className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
-                    <span className="text-[14px] text-[#111827]">Fremhevet profil</span>
-                  </li>
-                  <li className="flex items-start gap-3">
+                    <span className="text-[14px] text-[#111827]">Porteføljesider med bilder</span>
+                  </div>
+                  <div className="flex items-start gap-3">
                     <Check className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
                     <span className="text-[14px] text-[#111827]">Avansert statistikk</span>
-                  </li>
-                  <li className="flex items-start gap-3">
+                  </div>
+                  <div className="flex items-start gap-3">
+                    <Check className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
+                    <span className="text-[14px] text-[#111827]">Fremhevet profil</span>
+                  </div>
+                  <div className="flex items-start gap-3">
                     <Check className="w-5 h-5 text-green-600 flex-shrink-0 mt-0.5" />
                     <span className="text-[14px] text-[#111827]">Prioritert kundeservice</span>
-                  </li>
-                </ul>
-              </div>
-
-              <button
-                onClick={() => handleSelectPlan("medium")}
-                className="w-full h-12 bg-[#E07B3E] text-white rounded-lg font-semibold hover:bg-[#d16f35] transition-colors"
-              >
-                Velg Medium
-              </button>
-            </div>
-
-            {/* Pro Plan */}
-            <div className="bg-gradient-to-br from-[#17384E] to-[#2a5570] rounded-lg p-6 text-white">
-              <div className="mb-6">
-                <div className="flex items-center gap-2 mb-3">
-                  <Sparkles className="w-5 h-5 text-[#E07B3E]" />
-                  <h3 className="text-xl font-bold">Fagfolk Pro</h3>
-                </div>
-                <div className="flex items-baseline gap-2 mb-4">
-                  <span className="text-4xl font-bold">1499</span>
-                  <span className="opacity-80">kr / mnd</span>
-                </div>
-                <p className="text-[14px] opacity-90">
-                  For etablerte bedrifter som vil maksimere sin vekst
-                </p>
-              </div>
-
-              <div className="mb-6 pb-6 border-b border-white/20">
-                <div className="inline-flex items-center gap-2 bg-[#E07B3E] text-white px-3 py-1 rounded-full text-sm font-semibold">
-                  50 poeng / mnd
+                  </div>
                 </div>
               </div>
 
-              <div className="mb-8">
-                <p className="text-sm font-semibold mb-3">Alt i Medium, pluss:</p>
-                <ul className="space-y-3">
-                  <li className="flex items-start gap-3">
-                    <Check className="w-5 h-5 text-[#E07B3E] flex-shrink-0 mt-0.5" />
-                    <span className="text-[14px]">50 poeng per måned</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <Check className="w-5 h-5 text-[#E07B3E] flex-shrink-0 mt-0.5" />
-                    <span className="text-[14px] font-semibold">Avansert tilbudsbygger med materialdatabase</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <Check className="w-5 h-5 text-[#E07B3E] flex-shrink-0 mt-0.5" />
-                    <span className="text-[14px] font-semibold">Smarte kalkulatorer (tak, gulv, maling)</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <Brain className="w-5 h-5 text-[#E07B3E] flex-shrink-0 mt-0.5" />
-                    <span className="text-[14px] font-semibold">AI-assistent for tilbudskriving</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <Check className="w-5 h-5 text-[#E07B3E] flex-shrink-0 mt-0.5" />
-                    <span className="text-[14px] font-semibold">Integrasjoner til Boligmappa og regnskapssystemer</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <Check className="w-5 h-5 text-[#E07B3E] flex-shrink-0 mt-0.5" />
-                    <span className="text-[14px]">Premium plassering i søk</span>
-                  </li>
-                  <li className="flex items-start gap-3">
-                    <Check className="w-5 h-5 text-[#E07B3E] flex-shrink-0 mt-0.5" />
-                    <span className="text-[14px]">Dedikert kontaktperson</span>
-                  </li>
-                </ul>
-              </div>
-
               <button
-                onClick={() => handleSelectPlan("pro")}
-                className="w-full h-12 bg-[#E07B3E] text-white rounded-lg font-semibold hover:bg-[#d16f35] transition-colors"
+                onClick={() => navigate("/pilot")}
+                className="w-full h-14 bg-[#E07B3E] text-white rounded-lg font-semibold text-lg hover:bg-[#d16f35] transition-colors flex items-center justify-center gap-2"
               >
-                Velg Pro
+                <Rocket className="w-5 h-5" />
+                Bli testpilot nå
               </button>
-            </div>
-          </div>
-        </div>
 
-        {/* FAQ / Additional Info */}
-        <div className="mt-16 max-w-4xl mx-auto">
-          <h3 className="text-2xl font-bold text-[#111827] text-center mb-8">
-            Spørsmål om abonnement?
-          </h3>
-          
-          <div className="grid md:grid-cols-2 gap-6">
-            <div className="bg-white rounded-lg border border-[#E5E7EB] p-6">
-              <h4 className="font-semibold text-[#111827] mb-2">Kan jeg bytte plan senere?</h4>
-              <p className="text-[14px] text-[#6B7280]">
-                Ja, du kan når som helst oppgradere eller nedgradere din plan. 
-                Endringer trer i kraft ved neste faktureringsperiode.
+              <p className="text-center text-xs text-gray-500 mt-4">
+                Kun 50 plasser tilgjengelig • Ingen binding • 100% gratis
               </p>
-            </div>
-
-            <div className="bg-white rounded-lg border border-[#E5E7EB] p-6">
-              <h4 className="font-semibold text-[#111827] mb-2">Hva skjer med ubrukte poeng?</h4>
-              <p className="text-[14px] text-[#6B7280] mb-2">
-                Ubrukte poeng kan rulles over til neste måned, avhengig av din plan:
-              </p>
-              <ul className="text-[13px] text-[#6B7280] space-y-1">
-                <li>• <strong>Light:</strong> Ingen rollover - bruk dem eller mist dem</li>
-                <li>• <strong>Medium:</strong> Får rollover på 5 poeng per måned</li>
-                <li>• <strong>Pro:</strong> Får rollover på 10 poeng per måned</li>
-              </ul>
-            </div>
-
-            <div className="bg-white rounded-lg border border-[#E5E7EB] p-6">
-              <h4 className="font-semibold text-[#111827] mb-2">Er det bindingstid?</h4>
-              <p className="text-[14px] text-[#6B7280]">
-                Nei, ingen bindingstid. Du kan si opp når som helst uten ekstra kostnader. 
-                Du beholder tilgang ut inneværende betalingsperiode.
-              </p>
-            </div>
-
-            <div className="bg-white rounded-lg border border-[#E5E7EB] p-6">
-              <h4 className="font-semibold text-[#111827] mb-2">Hva er 14 dagers gratis prøveperiode?</h4>
-              <p className="text-[14px] text-[#6B7280]">
-                Alle nye fagfolk får 14 dager gratis for å teste plattformen. 
-                Ingen kredittkort påkrevd for å starte prøveperioden.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* CTA */}
-        <div className="mt-16 text-center">
-          <div className="bg-gradient-to-br from-[#17384E] to-[#2a5570] rounded-lg p-8 max-w-3xl mx-auto">
-            <h3 className="text-2xl font-bold text-white mb-3">
-              Klar til å komme i gang?
-            </h3>
-            <p className="text-[15px] text-white/90 mb-6">
-              Bli med tusenvis av fornøyde kunder og fagfolk på Håndtverkeren
-            </p>
-            <div className="flex flex-col sm:flex-row gap-4 justify-center">
-              <button
-                onClick={() => navigate("/registrering?role=kunde")}
-                className="h-12 px-8 bg-white text-[#17384E] rounded-lg font-semibold hover:bg-gray-100 transition-colors"
-              >
-                Registrer som kunde
-              </button>
-              <button
-                onClick={() => navigate("/registrering?role=fagfolk")}
-                className="h-12 px-8 bg-[#E07B3E] text-white rounded-lg font-semibold hover:bg-[#d16f35] transition-colors"
-              >
-                Registrer som fagperson
-              </button>
             </div>
           </div>
         </div>

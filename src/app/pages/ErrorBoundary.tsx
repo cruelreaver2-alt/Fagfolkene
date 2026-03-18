@@ -1,6 +1,5 @@
 import { Link, useRouteError, isRouteErrorResponse } from "react-router";
-import { AlertTriangle, Home, RefreshCw } from "lucide-react";
-import { Header } from "../components/Header";
+import { AlertTriangle, Home, RefreshCw, Hammer } from "lucide-react";
 
 export function ErrorBoundary() {
   const error = useRouteError();
@@ -20,7 +19,18 @@ export function ErrorBoundary() {
 
   return (
     <div className="min-h-screen bg-gray-50">
-      <Header />
+      {/* Simple header without auth */}
+      <header className="h-16 bg-white shadow-sm sticky top-0 z-50">
+        <div className="h-full px-4 lg:px-24 flex items-center justify-between max-w-[1366px] mx-auto">
+          <Link to="/" className="flex items-center gap-2 lg:gap-3 hover:opacity-80 transition-opacity">
+            <div className="w-8 h-8 lg:w-10 lg:h-10 bg-[#17384E] rounded-lg flex items-center justify-center">
+              <Hammer className="w-5 h-5 lg:w-6 lg:h-6 text-white" />
+            </div>
+            <span className="text-lg lg:text-xl font-bold text-[#17384E]">Håndtverkeren</span>
+          </Link>
+        </div>
+      </header>
+
       <div className="flex flex-col items-center justify-center px-4 py-16 sm:py-24">
         <div className="text-center max-w-md">
           <div className="mb-8">

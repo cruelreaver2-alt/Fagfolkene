@@ -1,12 +1,12 @@
 import { useState } from 'react';
-import { ImageWithFallback } from '../components/figma/ImageWithFallback';
-
-/**
- * Facebook Assets Generator
- * Generates cover photo and profile picture for Håndtverkeren Facebook page
- */
+import { useNavigate } from 'react-router';
+import { Download, Copy, CheckCircle } from 'lucide-react';
+import { copyToClipboard as safeCopyToClipboard } from '../utils/clipboard';
+import { Header } from '../components/Header';
 
 export default function FacebookAssets() {
+  const navigate = useNavigate();
+  const [copied, setCopied] = useState(false);
   const [selectedAsset, setSelectedAsset] = useState<'cover' | 'profile' | 'post'>('cover');
 
   return (
@@ -17,29 +17,7 @@ export default function FacebookAssets() {
     }}>
       <div style={{ maxWidth: '1200px', margin: '0 auto' }}>
         {/* Header */}
-        <div style={{ 
-          backgroundColor: 'white',
-          borderRadius: '16px',
-          padding: '32px',
-          marginBottom: '32px',
-          boxShadow: '0 2px 8px rgba(0,0,0,0.08)'
-        }}>
-          <h1 style={{ 
-            fontSize: '32px', 
-            fontWeight: 700, 
-            color: '#17384E',
-            margin: '0 0 8px 0'
-          }}>
-            🎨 Facebook Assets - Håndtverkeren
-          </h1>
-          <p style={{ 
-            fontSize: '16px', 
-            color: '#6B7280',
-            margin: 0
-          }}>
-            Profesjonelle bilder for Facebook-siden din
-          </p>
-        </div>
+        <Header title="🎨 Facebook Assets - Håndtverkeren" subtitle="Profesjonelle bilder for Facebook-siden din" />
 
         {/* Navigation */}
         <div style={{ 
@@ -539,8 +517,6 @@ function ProfilePicture() {
  * Template for testpilot invitation post
  */
 function FacebookPost() {
-  const [copied, setCopied] = useState(false);
-
   const postText = `🎉 VI SØKER TESTPILOTETER! 🎉
 
 Er du klar for å være blant de første som tester Norges smarteste håndverkerplattform? 
@@ -561,7 +537,7 @@ En komplett plattform som kobler kunder med verifiserte fagfolk - raskt, enkelt 
 👷 FOR HÅNDVERKERE:
 • Motta kvalifiserte jobber
 • Smart tilbudssystem
-• Materialdatabase med 427+ produkter
+• Materialdatabase med 705+ produkter
 • Kalkulatorer for prising
 • Abonnementsstyring
 
@@ -584,7 +560,7 @@ Eller gå direkte til: handverkeren.no/testpilot
 #Håndtverkeren #Testpilot #Norge #Håndverker #Renovering #Bygging #Elektriker #Rørlegger #Tømrer #Maler #Taktekker #VVS #SmartBygg #NorskBedrift #Oppussing`;
 
   const copyToClipboard = () => {
-    navigator.clipboard.writeText(postText);
+    safeCopyToClipboard(postText);
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
@@ -609,7 +585,7 @@ En komplett plattform som kobler kunder med verifiserte fagfolk - raskt, enkelt 
 👷 FOR HÅNDVERKERE:
 • Motta kvalifiserte jobber
 • Smart tilbudssystem  
-• Materialdatabase med 427+ produkter
+• Materialdatabase med 705+ produkter
 • Kalkulatorer for prising
 • Abonnementsstyring
 
@@ -862,7 +838,7 @@ Eller gå direkte til: handverkeren.no/testpilot
           <p style={{ margin: '0 0 12px 0' }}><strong>Uke 2:</strong> "⏰ 30 plasser igjen! Har du sikret din plass som testpilot?"</p>
           <p style={{ margin: '0 0 12px 0' }}><strong>Uke 3:</strong> "🎉 Møt våre første testpiloteter [bruker-testimonial]"</p>
           <p style={{ margin: '0 0 12px 0' }}><strong>Uke 4:</strong> "🚨 Siste sjanse! Kun 10 plasser gjenstår"</p>
-          <p style={{ margin: 0 }}><strong>Lansering:</strong> "✨ Vi er live! Takk til alle testpiloteter"</p>
+          <p style={{ margin: '0' }}><strong>Lansering:</strong> "✨ Vi er live! Takk til alle testpiloteter"</p>
         </div>
       </div>
     </div>

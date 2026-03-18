@@ -4,6 +4,7 @@ import { Header } from "../components/Header";
 import { CertificationUpload } from "../components/CertificationUpload";
 import { Eye, EyeOff, Upload, X, CheckCircle, XCircle, AlertCircle } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import { projectId, publicAnonKey } from "../../../utils/supabase/info";
 
 type Role = "kunde" | "leverandor";
 type Step = "konto" | "detaljer" | "sertifiseringer" | "bekreftelse" | "resultat" | "id-verifisering";
@@ -42,6 +43,7 @@ export function Registration() {
     documents: [] as File[],
     portfolioImages: [] as File[],
     hasInsurance: false,
+    gdprConsent: false,
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -53,8 +55,10 @@ export function Registration() {
   } | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [idDocument, setIdDocument] = useState<File | null>(null);
+  const [isSendingCode, setIsSendingCode] = useState(false);
+  const [codeSent, setCodeSent] = useState(false);
 
-  const handleNext = () => {
+  const handleNext = async () => {
     // Validation
     const newErrors: Record<string, string> = {};
     
@@ -64,6 +68,7 @@ export function Registration() {
       if (!formData.password || formData.password.length < 6) newErrors.password = "Passord må være minst 6 tegn";
       
       if (role === "leverandor" && !formData.companyName) newErrors.companyName = "Firma navn er påkrevd";
+      if (!formData.gdprConsent) newErrors.gdprConsent = "Du må akseptere vilkår og personvernerklæring";
     }
     
     if (Object.keys(newErrors).length > 0) {
@@ -76,22 +81,76 @@ export function Registration() {
     if (currentStep === "konto") {
       setCurrentStep(role === "leverandor" ? "detaljer" : "id-verifisering");
     } else if (currentStep === "detaljer") {
-      setCurrentStep("sertifiseringer");
+      // FOR PILOT: Skip certification step, go directly to confirmation
+      await sendVerificationCode();
+      setCurrentStep("bekreftelse");
     } else if (currentStep === "sertifiseringer") {
+      // Send verification code before moving to confirmation step
+      await sendVerificationCode();
       setCurrentStep("bekreftelse");
     } else if (currentStep === "id-verifisering") {
+      // Send verification code before moving to confirmation step
+      await sendVerificationCode();
       setCurrentStep("bekreftelse");
+    }
+  };
+
+  const sendVerificationCode = async () => {
+    if (codeSent) return; // Don't send again if already sent
+    
+    setIsSendingCode(true);
+    try {
+      const response = await fetch(`https://${projectId}.supabase.co/functions/v1/make-server-8d200dba/auth/send-verification`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "Authorization": `Bearer ${publicAnonKey}`,
+        },
+        body: JSON.stringify({
+          email: formData.email,
+          name: formData.name,
+        }),
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        console.error("Error sending verification code:", data.error);
+        console.error("Error details:", data.details); // Log additional details
+        setErrors({ general: data.error || "Kunne ikke sende verifikasjonskode. Vennligst prøv igjen." });
+        return;
+      }
+
+      setCodeSent(true);
+      console.log("✅ Verification code sent successfully");
+    } catch (error) {
+      console.error("Error sending verification code:", error);
+      setErrors({ general: "En feil oppstod ved sending av verifikasjonskode" });
+    } finally {
+      setIsSendingCode(false);
     }
   };
 
   const handleVerification = async () => {
     const code = verificationCode.join("");
-    if (code.length !== 6) return;
+    
+    // Validate code length
+    if (code.length !== 6) {
+      setErrors({ general: "Vennligst fyll inn alle 6 sifrene i verifikasjonskoden" });
+      return;
+    }
+    
+    // Validate that code is all digits
+    if (!/^\d{6}$/.test(code)) {
+      setErrors({ general: "Verifikasjonskoden må være 6 tall" });
+      return;
+    }
     
     setIsSubmitting(true);
+    setErrors({}); // Clear previous errors
 
     try {
-      // Send signup request to backend
+      // Send signup request to backend with verification code
       const response = await fetch(`https://${projectId}.supabase.co/functions/v1/make-server-8d200dba/auth/signup`, {
         method: "POST",
         headers: {
@@ -108,6 +167,7 @@ export function Registration() {
           certifications: formData.certifications,
           orgNumber: formData.orgNumber,
           phone: formData.phone,
+          verificationCode: code,
         }),
       });
 
@@ -151,7 +211,7 @@ export function Registration() {
     }));
   };
 
-  const steps: Step[] = role === "leverandor" ? ["konto", "detaljer", "sertifiseringer", "bekreftelse"] : ["konto", "id-verifisering", "bekreftelse"];
+  const steps: Step[] = role === "leverandor" ? ["konto", "detaljer", "bekreftelse"] : ["konto", "id-verifisering", "bekreftelse"];
   const stepLabels = {
     konto: "Konto",
     detaljer: "Detaljer",
@@ -305,9 +365,34 @@ export function Registration() {
               </>
             )}
 
+            {/* GDPR Samtykke */}
+            <div className="bg-gray-50 rounded-lg p-4 space-y-3">
+              <label className="flex items-start gap-3 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={formData.gdprConsent || false}
+                  onChange={(e) => setFormData(prev => ({ ...prev, gdprConsent: e.target.checked }))}
+                  className="mt-1 w-5 h-5 text-[#17384E] rounded"
+                />
+                <span className="text-[13px] text-[#111827]">
+                  Jeg aksepterer{" "}
+                  <a href="/vilkår-for-bruk" target="_blank" className="text-[#E07B3E] font-semibold hover:underline">
+                    vilkår og betingelser
+                  </a>{" "}
+                  og{" "}
+                  <a href="/privacy-policy" target="_blank" className="text-[#E07B3E] font-semibold hover:underline">
+                    personvernerklæring
+                  </a>
+                  . Jeg samtykker til at Håndtverkeren behandler mine personopplysninger i samsvar med GDPR.
+                </span>
+              </label>
+              {errors.gdprConsent && <p className="text-xs text-red-500">{errors.gdprConsent}</p>}
+            </div>
+
             <button
               onClick={handleNext}
-              className="w-full h-14 bg-[#E07B3E] text-white rounded-lg font-semibold hover:bg-[#d16f35] transition-colors"
+              disabled={!formData.gdprConsent}
+              className="w-full h-14 bg-[#E07B3E] text-white rounded-lg font-semibold hover:bg-[#d16f35] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               Fortsett
             </button>
@@ -324,6 +409,19 @@ export function Registration() {
         {/* Step: Detaljer (Leverandør only) */}
         {currentStep === "detaljer" && role === "leverandor" && (
           <div className="space-y-6">
+            {/* Pilot Program Notice */}
+            <div className="bg-gradient-to-br from-[#17384E] to-[#E07B3E] rounded-lg p-4 text-white">
+              <div className="flex items-start gap-3">
+                <div className="text-2xl">🚀</div>
+                <div>
+                  <h4 className="font-semibold mb-1">Testpilot-program</h4>
+                  <p className="text-sm opacity-90">
+                    Som testpilot trenger du <strong>ikke</strong> å laste opp sertifikater nå. Dette kan gjøres etter lansering. Vi gjennomgår søknaden din manuelt og sender innloggingsinformasjon per e-post.
+                  </p>
+                </div>
+              </div>
+            </div>
+
             <div>
               <label className="block text-[13px] text-[#6B7280] mb-2">Bransje</label>
               <select
@@ -343,7 +441,7 @@ export function Registration() {
             </div>
 
             <div>
-              <label className="block text-[13px] text-[#6B7280] mb-2">Sertifikat/Forsikring</label>
+              <label className="block text-[13px] text-[#6B7280] mb-2">Sertifikat/Forsikring (valgfritt)</label>
               <div className="border-2 border-dashed border-[#E5E7EB] rounded-lg p-6">
                 <input
                   type="file"
@@ -589,8 +687,16 @@ export function Registration() {
 
             <p className="text-center text-[13px] text-[#6B7280]">
               Mottok du ikke koden?{" "}
-              <button className="text-[#17384E] font-semibold hover:underline">
-                Send på nytt
+              <button 
+                onClick={async () => {
+                  setCodeSent(false);
+                  setVerificationCode(["", "", "", "", "", ""]);
+                  await sendVerificationCode();
+                }}
+                disabled={isSendingCode}
+                className="text-[#17384E] font-semibold hover:underline disabled:opacity-50"
+              >
+                {isSendingCode ? "Sender..." : "Send på nytt"}
               </button>
             </p>
           </div>
@@ -599,18 +705,18 @@ export function Registration() {
         {/* Step: Resultat */}
         {currentStep === "resultat" && registrationResult && (
           <div className="space-y-6">
-            {registrationResult.verificationStatus === "approved" ? (
+            {registrationResult.success ? (
               <>
-                {/* GODKJENNING */}
-                <div className="bg-green-50 border-2 border-green-500 rounded-lg p-6">
+                {/* PENDING MANUAL APPROVAL */}
+                <div className="bg-blue-50 border-2 border-blue-500 rounded-lg p-6">
                   <div className="flex items-start gap-4">
-                    <div className="w-12 h-12 bg-green-500 rounded-full flex items-center justify-center flex-shrink-0">
+                    <div className="w-12 h-12 bg-blue-500 rounded-full flex items-center justify-center flex-shrink-0">
                       <CheckCircle className="w-7 h-7 text-white" />
                     </div>
                     <div className="flex-1">
-                      <h3 className="text-lg font-bold text-green-900 mb-1">✅ Godkjent!</h3>
-                      <p className="text-sm text-green-800">
-                        Alle obligatoriske sertifiseringskrav er oppfylt. Din konto er nå verifisert og du kan begynne å motta jobber.
+                      <h3 className="text-lg font-bold text-blue-900 mb-1">✅ Registrering mottatt!</h3>
+                      <p className="text-sm text-blue-800">
+                        {registrationResult.message || "Din registreringsforespørsel er mottatt og vil bli gjennomgått manuelt. Du vil motta innloggingsinformasjon per e-post innen 1-2 virkedager."}
                       </p>
                     </div>
                   </div>
@@ -620,86 +726,66 @@ export function Registration() {
                   <h4 className="font-semibold text-gray-900">Hva skjer nå?</h4>
                   <ul className="space-y-2 text-sm text-gray-700">
                     <li className="flex items-start gap-2">
-                      <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
-                      <span>Du har nå et <strong>verifisert</strong>-merke på profilen din</span>
+                      <CheckCircle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+                      <span>Vi gjennomgår din søknad manuelt</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
-                      <span>Du kan søke på jobber og sende tilbud</span>
+                      <CheckCircle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+                      <span>Du mottar en e-post med brukernavn og passord</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
-                      <span>Kunder ser din verifiserte status</span>
+                      <CheckCircle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+                      <span>E-posten inneholder også en fullstendig introduksjon til plattformen</span>
                     </li>
                     <li className="flex items-start gap-2">
-                      <CheckCircle className="w-4 h-4 text-green-600 flex-shrink-0 mt-0.5" />
-                      <span>Du rangeres høyere i søkeresultatene</span>
+                      <CheckCircle className="w-4 h-4 text-blue-600 flex-shrink-0 mt-0.5" />
+                      <span>Du kan laste opp sertifikater etter lansering</span>
                     </li>
                   </ul>
                 </div>
 
+                <div className="bg-gradient-to-br from-[#17384E] to-[#E07B3E] rounded-lg p-4 text-white">
+                  <div className="flex items-start gap-3">
+                    <div className="text-2xl">🚀</div>
+                    <div>
+                      <h4 className="font-semibold mb-1">Velkommen som testpilot!</h4>
+                      <p className="text-sm opacity-90">
+                        Du er nå med i testpilot-programmet med 50 leverandører. Hold øye med e-posten din for videre informasjon.
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
                 <button
-                  onClick={() => navigate("/supplier-dashboard")}
-                  className="w-full h-14 bg-[#E07B3E] text-white rounded-lg font-semibold hover:bg-[#d16f35] transition-colors"
+                  onClick={() => navigate("/")}
+                  className="w-full h-14 bg-[#17384E] text-white rounded-lg font-semibold hover:bg-[#1a4459] transition-colors"
                 >
-                  Gå til dashboard
+                  Tilbake til forsiden
                 </button>
               </>
             ) : (
               <>
-                {/* AVSLAG */}
+                {/* ERROR */}
                 <div className="bg-red-50 border-2 border-red-500 rounded-lg p-6">
                   <div className="flex items-start gap-4">
                     <div className="w-12 h-12 bg-red-500 rounded-full flex items-center justify-center flex-shrink-0">
                       <XCircle className="w-7 h-7 text-white" />
                     </div>
                     <div className="flex-1">
-                      <h3 className="text-lg font-bold text-red-900 mb-1">❌ Avslått</h3>
+                      <h3 className="text-lg font-bold text-red-900 mb-1">❌ Feil</h3>
                       <p className="text-sm text-red-800">
-                        Kontoen din er opprettet, men mangler obligatoriske sertifiseringskrav. Du kan ikke motta jobber før alle krav er oppfylt.
+                        {registrationResult.message || "Det oppstod en feil under registreringen. Vennligst prøv igjen."}
                       </p>
                     </div>
                   </div>
                 </div>
 
-                <div className="bg-white border border-gray-200 rounded-lg p-4 space-y-3">
-                  <h4 className="font-semibold text-gray-900">Manglende dokumentasjon:</h4>
-                  <ul className="space-y-2">
-                    {registrationResult.missing?.map((item, index) => (
-                      <li key={index} className="flex items-start gap-2 text-sm text-gray-700">
-                        <AlertCircle className="w-4 h-4 text-red-600 flex-shrink-0 mt-0.5" />
-                        <span className="font-medium">{item}</span>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-
-                <div className="bg-yellow-50 border border-yellow-300 rounded-lg p-4">
-                  <div className="flex items-start gap-3">
-                    <AlertCircle className="w-5 h-5 text-yellow-700 flex-shrink-0 mt-0.5" />
-                    <div>
-                      <h4 className="font-semibold text-yellow-900 mb-1">Hva må du gjøre?</h4>
-                      <p className="text-sm text-yellow-800">
-                        Du må laste opp alle obligatoriske sertifiseringer. Gå til din profil og oppdater sertifiseringene dine for å få kontoen godkjent.
-                      </p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="flex gap-3">
-                  <button
-                    onClick={() => navigate("/edit-supplier-profile")}
-                    className="flex-1 h-12 bg-[#E07B3E] text-white rounded-lg font-semibold hover:bg-[#d16f35] transition-colors"
-                  >
-                    Gå til profil
-                  </button>
-                  <button
-                    onClick={() => navigate("/")}
-                    className="flex-1 h-12 border-2 border-gray-300 text-gray-700 rounded-lg font-semibold hover:bg-gray-50 transition-colors"
-                  >
-                    Tilbake
-                  </button>
-                </div>
+                <button
+                  onClick={() => navigate("/")}
+                  className="w-full h-12 border-2 border-gray-300 text-gray-700 rounded-lg font-semibold hover:bg-gray-50 transition-colors"
+                >
+                  Tilbake
+                </button>
               </>
             )}
           </div>

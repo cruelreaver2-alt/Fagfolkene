@@ -91,9 +91,31 @@ export function CustomerDashboard() {
 
         // Set recent requests (top 5)
         setRecentRequests(requests.slice(0, 5));
+      } else {
+        console.warn("Failed to load dashboard data - using fallback data");
+        // Use fallback empty data
+        setStats({
+          totalRequests: 0,
+          activeRequests: 0,
+          completedRequests: 0,
+          totalOffers: 0,
+          unreadMessages: 0,
+          awaitingApproval: 0,
+        });
+        setRecentRequests([]);
       }
     } catch (error) {
       console.error("Error loading dashboard data:", error);
+      // Use fallback empty data on error
+      setStats({
+        totalRequests: 0,
+        activeRequests: 0,
+        completedRequests: 0,
+        totalOffers: 0,
+        unreadMessages: 0,
+        awaitingApproval: 0,
+      });
+      setRecentRequests([]);
     } finally {
       setLoading(false);
     }
@@ -171,47 +193,47 @@ export function CustomerDashboard() {
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8">
           <button
             onClick={() => navigate("/opprett-forespørsel")}
-            className="h-24 bg-[#E07B3E] text-white rounded-lg p-6 flex items-center gap-4 hover:bg-[#d16f35] transition-colors"
+            className="h-24 bg-[#E07B3E] text-white rounded-lg p-6 flex items-center gap-4 hover:bg-[#d16f35] transition-colors touch-manipulation"
           >
-            <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center">
+            <div className="w-12 h-12 bg-white/20 rounded-full flex items-center justify-center flex-shrink-0">
               <Plus className="w-6 h-6" />
             </div>
-            <div className="text-left">
-              <div className="font-semibold text-lg">Ny forespørsel</div>
-              <div className="text-sm text-white/80">Få tilbud fra fagfolk</div>
+            <div className="text-left flex-1">
+              <div className="font-semibold text-base md:text-lg">Ny forespørsel</div>
+              <div className="text-sm opacity-90">Opprett jobb</div>
             </div>
           </button>
 
           <button
             onClick={() => navigate("/meldinger")}
-            className="h-24 bg-white rounded-lg p-6 flex items-center gap-4 hover:shadow-lg transition-shadow border border-[#E5E7EB]"
+            className="h-24 bg-white rounded-lg p-6 flex items-center gap-4 hover:shadow-lg transition-shadow border border-[#E5E7EB] touch-manipulation"
           >
-            <div className="w-12 h-12 bg-[#17384E]/10 rounded-lg flex items-center justify-center relative">
+            <div className="w-12 h-12 bg-[#17384E]/10 rounded-full flex items-center justify-center flex-shrink-0">
               <MessageSquare className="w-6 h-6 text-[#17384E]" />
-              {stats.unreadMessages > 0 && (
-                <div className="absolute -top-1 -right-1 w-5 h-5 bg-red-500 text-white text-xs rounded-full flex items-center justify-center">
-                  {stats.unreadMessages}
-                </div>
-              )}
             </div>
-            <div className="text-left">
-              <div className="font-semibold text-lg text-[#111827]">Meldinger</div>
+            <div className="text-left flex-1">
+              <div className="font-semibold text-[#111827] text-base md:text-lg">Meldinger</div>
               <div className="text-sm text-[#6B7280]">
-                {stats.unreadMessages} uleste
+                {stats.unreadMessages > 0 ? `${stats.unreadMessages} uleste` : "Ingen nye"}
               </div>
             </div>
+            {stats.unreadMessages > 0 && (
+              <div className="w-6 h-6 bg-red-500 text-white text-xs rounded-full flex items-center justify-center font-semibold flex-shrink-0">
+                {stats.unreadMessages}
+              </div>
+            )}
           </button>
 
           <button
             onClick={() => navigate("/mine-forespørsler")}
-            className="h-24 bg-white rounded-lg p-6 flex items-center gap-4 hover:shadow-lg transition-shadow border border-[#E5E7EB]"
+            className="h-24 bg-white rounded-lg p-6 flex items-center gap-4 hover:shadow-lg transition-shadow border border-[#E5E7EB] touch-manipulation"
           >
-            <div className="w-12 h-12 bg-[#17384E]/10 rounded-lg flex items-center justify-center">
-              <FileText className="w-6 h-6 text-[#17384E]" />
+            <div className="w-12 h-12 bg-[#E07B3E]/10 rounded-full flex items-center justify-center flex-shrink-0">
+              <FileText className="w-6 h-6 text-[#E07B3E]" />
             </div>
-            <div className="text-left">
-              <div className="font-semibold text-lg text-[#111827]">Mine forespørsler</div>
-              <div className="text-sm text-[#6B7280]">Se alle forespørsler</div>
+            <div className="text-left flex-1">
+              <div className="font-semibold text-[#111827] text-base md:text-lg">Mine jobber</div>
+              <div className="text-sm text-[#6B7280]">{stats.totalRequests} aktive</div>
             </div>
           </button>
         </div>

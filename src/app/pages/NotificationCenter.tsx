@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router";
 import { Header } from "../components/Header";
+import { useAuth } from "../context/AuthContext";
 import {
   Bell,
   Check,
@@ -29,7 +30,7 @@ interface Notification {
 
 export function NotificationCenter() {
   const navigate = useNavigate();
-  const userId = "customer-001"; // TODO: Get from auth
+  const { userId } = useAuth();
 
   const [notifications, setNotifications] = useState<Notification[]>([]);
   const [filteredNotifications, setFilteredNotifications] = useState<Notification[]>([]);
@@ -37,17 +38,29 @@ export function NotificationCenter() {
   const [filter, setFilter] = useState<"all" | "unread">("all");
 
   useEffect(() => {
-    loadNotifications();
-  }, []);
+    if (userId) {
+      loadNotifications();
+    } else {
+      // Use fallback data if not authenticated
+      setNotifications([]);
+      setLoading(false);
+    }
+  }, [userId]);
 
   useEffect(() => {
     filterNotifications();
   }, [notifications, filter]);
 
   const loadNotifications = async () => {
+    if (!userId) {
+      console.error("No userId available for loading notifications");
+      setLoading(false);
+      return;
+    }
+
     try {
       const response = await fetch(
-        `https://${projectId}.supabase.co/functions/v1/make-server-8d200dba/notifications?userId=${userId}`,
+        `https://${projectId}.supabase.co/functions/v1/make-server-8d200dba/notifications/${userId}`,
         {
           headers: {
             Authorization: `Bearer ${publicAnonKey}`,
@@ -58,9 +71,13 @@ export function NotificationCenter() {
       if (response.ok) {
         const data = await response.json();
         setNotifications(data.notifications || []);
+      } else {
+        console.error("Failed to load notifications - using fallback");
+        setNotifications([]);
       }
     } catch (error) {
-      console.error("Error loading notifications:", error);
+      console.error("Failed to load notifications - using fallback", error);
+      setNotifications([]);
     } finally {
       setLoading(false);
     }

@@ -1,80 +1,103 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router";
 import { Header } from "../components/Header";
 import { Star, MapPin, Calendar, Shield, Check, MessageSquare, Phone, Info } from "lucide-react";
 import { ImageWithFallback } from "../components/figma/ImageWithFallback";
-
-const mockOffers = [
-  {
-    id: 1,
-    supplier: {
-      name: "Ole Hansen Tømrer",
-      rating: 4.9,
-      reviews: 47,
-      image: "https://images.unsplash.com/photo-1667922578520-61558e79aa7e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjcmFmdHNtYW4lMjBjYXJwZW50ZXIlMjB3b3JraW5nfGVufDF8fHx8MTc3MzA3NzEwMXww&ixlib=rb-4.1.0&q=80&w=1080",
-      verified: true,
-    },
-    price: 12000,
-    description: "Jeg kan utføre arbeidet profesjonelt og raskt. Har lang erfaring med dette type jobber.",
-    timeline: "2-3 dager",
-    warranty: "2 år garanti",
-    paymentOption: "upfront", // "upfront" or "postpaid"
-    depositPercentage: 50, // 25, 50, or 100
-  },
-  {
-    id: 2,
-    supplier: {
-      name: "Kari Johansen Rørlegger",
-      rating: 5.0,
-      reviews: 62,
-      image: "https://images.unsplash.com/photo-1764328165995-0624c280a6d2?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxjb25zdHJ1Y3Rpb24lMjB3b3JrZXIlMjBwb3J0cmFpdCUyMHByb2Zlc3Npb25hbHxlbnwxfHx8fDE3NzMwNzcxMDJ8MA&ixlib=rb-4.1.0&q=80&w=1080",
-      verified: true,
-    },
-    price: 15000,
-    description: "Kan starte i morgen. Inkluderer alle materialer og oppussing etter arbeid.",
-    timeline: "1-2 dager",
-    warranty: "5 år garanti",
-    paymentOption: "upfront",
-    depositPercentage: 25,
-  },
-  {
-    id: 3,
-    supplier: {
-      name: "Erik Nilsen Elektro",
-      rating: 4.8,
-      reviews: 38,
-      image: "https://images.unsplash.com/photo-1659353588580-8da374e328a1?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3Nzg4Nzd8MHwxfHNlYXJjaHwxfHxlbGVjdHJpY2lhbiUyMHByb2Zlc3Npb25hbCUyMG1hbGV8ZW58MXx8fHwxNzczMDc3MTAzfDA&ixlib=rb-4.1.0&q=80&w=1080",
-      verified: true,
-    },
-    price: 13500,
-    description: "Autorisert elektriker med lang erfaring. God pris på materialer.",
-    timeline: "3-4 dager",
-    warranty: "3 år garanti",
-    paymentOption: "postpaid",
-    depositPercentage: 100,
-  },
-];
+import { projectId, publicAnonKey } from "/utils/supabase/info";
 
 export function JobDetails() {
   const navigate = useNavigate();
   const { id } = useParams();
-  const [selectedOffer, setSelectedOffer] = useState<number | null>(null);
+  const [job, setJob] = useState<any>(null);
+  const [offers, setOffers] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [selectedOffer, setSelectedOffer] = useState<string | null>(null);
   const [showEscrowModal, setShowEscrowModal] = useState(false);
 
-  const handleAcceptOffer = (offerId: number) => {
+  useEffect(() => {
+    loadJobAndOffers();
+  }, [id]);
+
+  const loadJobAndOffers = async () => {
+    try {
+      // Fetch job details
+      const jobResponse = await fetch(
+        `https://${projectId}.supabase.co/functions/v1/make-server-8d200dba/requests/${id}`,
+        {
+          headers: {
+            Authorization: `Bearer ${publicAnonKey}`,
+          },
+        }
+      );
+
+      if (jobResponse.ok) {
+        const jobData = await jobResponse.json();
+        setJob(jobData.request);
+      }
+
+      // Fetch offers for this job
+      const offersResponse = await fetch(
+        `https://${projectId}.supabase.co/functions/v1/make-server-8d200dba/jobs/${id}/offers`,
+        {
+          headers: {
+            Authorization: `Bearer ${publicAnonKey}`,
+          },
+        }
+      );
+
+      if (offersResponse.ok) {
+        const offersData = await offersResponse.json();
+        // For each offer, fetch supplier profile
+        const offersWithSuppliers = await Promise.all(
+          (offersData.offers || []).map(async (offer: any) => {
+            try {
+              const supplierResponse = await fetch(
+                `https://${projectId}.supabase.co/functions/v1/make-server-8d200dba/suppliers/${offer.supplierId}`,
+                {
+                  headers: {
+                    Authorization: `Bearer ${publicAnonKey}`,
+                  },
+                }
+              );
+
+              if (supplierResponse.ok) {
+                const supplierData = await supplierResponse.json();
+                return {
+                  ...offer,
+                  supplier: supplierData.supplier,
+                };
+              }
+              return offer;
+            } catch (error) {
+              console.error(`Failed to load supplier for offer ${offer.id}:`, error);
+              return offer;
+            }
+          })
+        );
+
+        setOffers(offersWithSuppliers);
+      }
+    } catch (error) {
+      console.error("Error loading job and offers:", error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleAcceptOffer = (offerId: string) => {
     setSelectedOffer(offerId);
     setShowEscrowModal(true);
   };
 
   const handlePayWithEscrow = () => {
-    const offer = mockOffers.find(o => o.id === selectedOffer);
+    const offer = offers.find(o => o.id === selectedOffer);
     if (offer) {
       const params = new URLSearchParams({
-        jobId: id || "12345",
+        jobId: id || "",
         amount: offer.price.toString(),
-        supplier: offer.supplier.name,
-        depositPercent: offer.depositPercentage.toString(),
-        paymentType: offer.paymentOption,
+        supplier: offer.supplier?.name || offer.supplier?.company || "Leverandør",
+        depositPercent: (offer.depositPercentage || 50).toString(),
+        paymentType: offer.paymentOption || "postpaid",
       });
       navigate(`/sperret-konto?${params.toString()}`);
     }
@@ -85,6 +108,33 @@ export function JobDetails() {
     alert("Du kan avtale betalingsdetaljer direkte med fagpersonen via chat eller telefon.");
   };
 
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#F8FAFC]">
+        <Header variant="simple" title="Tilbud på jobb" onBack={() => navigate(-1)} />
+        <div className="max-w-4xl mx-auto px-4 py-8">
+          <div className="text-center py-12">
+            <div className="w-12 h-12 border-4 border-[#E07B3E] border-t-transparent rounded-full animate-spin mx-auto" />
+            <p className="mt-4 text-[#6B7280]">Laster tilbud...</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!job) {
+    return (
+      <div className="min-h-screen bg-[#F8FAFC]">
+        <Header variant="simple" title="Tilbud på jobb" onBack={() => navigate(-1)} />
+        <div className="max-w-4xl mx-auto px-4 py-8">
+          <div className="text-center py-12">
+            <p className="text-[#6B7280]">Kunne ikke laste jobbdetaljer</p>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#F8FAFC]">
       <Header variant="simple" title="Tilbud på jobb" onBack={() => navigate(-1)} />
@@ -92,26 +142,26 @@ export function JobDetails() {
       <div className="max-w-4xl mx-auto px-4 py-8">
         {/* Job Info */}
         <div className="bg-white rounded-lg border border-[#E5E7EB] p-6 mb-6">
-          <h1 className="text-2xl font-bold text-[#111827] mb-3">Bytte dørhengsler</h1>
+          <h1 className="text-2xl font-bold text-[#111827] mb-3">{job.title}</h1>
           <div className="flex flex-wrap gap-4 text-sm text-[#6B7280]">
             <div className="flex items-center gap-2">
               <MapPin className="w-4 h-4" />
-              <span>Oslo</span>
+              <span>{job.location || "Ikke oppgitt"}</span>
             </div>
             <div className="flex items-center gap-2">
               <Calendar className="w-4 h-4" />
-              <span>Opprettet: 2 timer siden</span>
+              <span>Opprettet: {new Date(job.createdAt).toLocaleDateString('nb-NO')}</span>
             </div>
           </div>
           <p className="mt-4 text-[15px] text-[#111827]">
-            Trenger å bytte ut dørhengsler på innerdør. Døren henger ikke riktig og må justeres.
+            {job.description}
           </p>
         </div>
 
         {/* Offers Header */}
         <div className="flex items-center justify-between mb-4">
           <h2 className="text-xl font-bold text-[#111827]">
-            {mockOffers.length} tilbud mottatt
+            {offers.length} tilbud mottatt
           </h2>
           <div className="text-sm text-[#6B7280]">
             Sortert etter pris
@@ -119,23 +169,30 @@ export function JobDetails() {
         </div>
 
         {/* Offers List */}
-        <div className="space-y-4">
-          {mockOffers.map((offer) => (
+        {offers.length === 0 ? (
+          <div className="bg-white rounded-lg p-12 text-center">
+            <MessageSquare className="w-12 h-12 text-[#E07B3E] mx-auto mb-4" />
+            <h3 className="text-lg font-semibold text-[#111827] mb-2">Ingen tilbud ennå</h3>
+            <p className="text-[#6B7280]">Leverandører vil sende tilbud snart</p>
+          </div>
+        ) : (
+          <div className="space-y-4">
+            {offers.map((offer) => (
             <div
               key={offer.id}
               className="bg-white rounded-lg border border-[#E5E7EB] p-6"
             >
               {/* Supplier Info */}
               <div className="flex items-start gap-4 mb-4">
-                <ImageWithFallback
-                  src={offer.supplier.image}
-                  alt={offer.supplier.name}
-                  className="w-16 h-16 rounded-full object-cover"
-                />
+                <div className="w-16 h-16 rounded-full bg-[#17384E] flex items-center justify-center text-white text-2xl font-bold">
+                  {(offer.supplier?.name || offer.supplier?.company || "L")[0].toUpperCase()}
+                </div>
                 <div className="flex-1">
                   <div className="flex items-center gap-2 mb-1">
-                    <h3 className="font-semibold text-[#111827]">{offer.supplier.name}</h3>
-                    {offer.supplier.verified && (
+                    <h3 className="font-semibold text-[#111827]">
+                      {offer.supplier?.name || offer.supplier?.company || "Leverandør"}
+                    </h3>
+                    {offer.supplier?.verified && (
                       <div className="flex items-center gap-1 bg-[#17384E] text-white text-xs px-2 py-0.5 rounded">
                         <Shield className="w-3 h-3" />
                         <span>Verifisert</span>
@@ -145,9 +202,9 @@ export function JobDetails() {
                   <div className="flex items-center gap-2 text-sm">
                     <div className="flex items-center gap-1">
                       <Star className="w-4 h-4 fill-yellow-400 text-yellow-400" />
-                      <span className="font-medium">{offer.supplier.rating}</span>
+                      <span className="font-medium">{offer.supplier?.rating || 0}</span>
                     </div>
-                    <span className="text-[#6B7280]">({offer.supplier.reviews} anmeldelser)</span>
+                    <span className="text-[#6B7280]">({offer.supplier?.reviewCount || 0} anmeldelser)</span>
                   </div>
                 </div>
                 <div className="text-right">
@@ -160,17 +217,42 @@ export function JobDetails() {
 
               {/* Offer Details */}
               <div className="mb-4">
-                <p className="text-[14px] text-[#111827] mb-3">{offer.description}</p>
+                <p className="text-[14px] text-[#111827] mb-3">{offer.description || "Ingen beskrivelse"}</p>
                 <div className="flex flex-wrap gap-4 text-[13px] mb-3">
-                  <div className="flex items-center gap-2 text-[#6B7280]">
-                    <Calendar className="w-4 h-4" />
-                    <span>{offer.timeline}</span>
-                  </div>
-                  <div className="flex items-center gap-2 text-[#6B7280]">
-                    <Shield className="w-4 h-4" />
-                    <span>{offer.warranty}</span>
-                  </div>
+                  {offer.duration && (
+                    <div className="flex items-center gap-2 text-[#6B7280]">
+                      <Calendar className="w-4 h-4" />
+                      <span>{offer.duration}</span>
+                    </div>
+                  )}
+                  {offer.warranty && (
+                    <div className="flex items-center gap-2 text-[#6B7280]">
+                      <Shield className="w-4 h-4" />
+                      <span>{offer.warranty}</span>
+                    </div>
+                  )}
                 </div>
+                
+                {/* Materials List */}
+                {offer.materials && offer.materials.length > 0 && (
+                  <div className="bg-[#F9FAFB] rounded-lg p-3 mb-3">
+                    <p className="text-[13px] font-semibold text-[#111827] mb-2">Materialer inkludert:</p>
+                    <ul className="space-y-1">
+                      {offer.materials.map((material: any, index: number) => (
+                        <li key={index} className="text-[12px] text-[#6B7280] flex items-center justify-between">
+                          <span>{material.name} ({material.quantity} {material.unit})</span>
+                          <span className="font-medium">{(material.total || 0).toLocaleString('nb-NO')} kr</span>
+                        </li>
+                      ))}
+                    </ul>
+                    {offer.laborCost && (
+                      <div className="border-t border-[#E5E7EB] mt-2 pt-2 flex items-center justify-between text-[12px]">
+                        <span className="text-[#6B7280]">Arbeidskostnad:</span>
+                        <span className="font-medium text-[#111827]">{offer.laborCost.toLocaleString('nb-NO')} kr</span>
+                      </div>
+                    )}
+                  </div>
+                )}
 
                 {/* Payment Terms */}
                 <div className="bg-[#F3F4F6] rounded-lg p-3">
@@ -179,10 +261,10 @@ export function JobDetails() {
                     <div className="text-[13px]">
                       {offer.paymentOption === "upfront" ? (
                         <span className="text-[#111827]">
-                          <strong>Forskuddsbetaling:</strong> {offer.depositPercentage}% ({(offer.price * offer.depositPercentage / 100).toLocaleString('nb-NO')} kr) 
+                          <strong>Forskuddsbetaling:</strong> {offer.depositPercentage || 50}% ({(offer.price * (offer.depositPercentage || 50) / 100).toLocaleString('nb-NO')} kr) 
                           betales til sperret konto før oppstart
-                          {offer.depositPercentage < 100 && (
-                            <span>, resterende {100 - offer.depositPercentage}% ({(offer.price * (100 - offer.depositPercentage) / 100).toLocaleString('nb-NO')} kr) ved ferdigstillelse</span>
+                          {(offer.depositPercentage || 50) < 100 && (
+                            <span>, resterende {100 - (offer.depositPercentage || 50)}% ({(offer.price * (100 - (offer.depositPercentage || 50)) / 100).toLocaleString('nb-NO')} kr) ved ferdigstillelse</span>
                           )}
                         </span>
                       ) : (
@@ -214,6 +296,7 @@ export function JobDetails() {
             </div>
           ))}
         </div>
+        )}
       </div>
 
       {/* Escrow Payment Modal */}
@@ -223,8 +306,8 @@ export function JobDetails() {
             <h2 className="text-xl font-bold text-[#111827] mb-4">Velg betalingsmåte</h2>
             
             <p className="text-[14px] text-[#6B7280] mb-6">
-              Du har godtatt tilbudet fra {mockOffers.find(o => o.id === selectedOffer)?.supplier.name} 
-              på {mockOffers.find(o => o.id === selectedOffer)?.price.toLocaleString('nb-NO')} kr.
+              Du har godtatt tilbudet fra {offers.find(o => o.id === selectedOffer)?.supplier?.name || offers.find(o => o.id === selectedOffer)?.supplier?.company || "leverandøren"} 
+              på {offers.find(o => o.id === selectedOffer)?.price.toLocaleString('nb-NO')} kr.
             </p>
 
             {/* Escrow Option */}

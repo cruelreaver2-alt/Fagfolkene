@@ -1,0 +1,102 @@
+<svg width="1200" height="630" viewBox="0 0 1200 630" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background gradient -->
+  <defs>
+    <linearGradient id="bgGradLand" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#17384E;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#1f4a63;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="orangeGradLand" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#E07B3E;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#f28d55;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="1200" height="630" fill="url(#bgGradLand)"/>
+  
+  <!-- Decorative circles -->
+  <circle cx="1050" cy="100" r="80" fill="#E07B3E" opacity="0.1"/>
+  <circle cx="150" cy="500" r="100" fill="#E07B3E" opacity="0.1"/>
+  <circle cx="1100" cy="550" r="60" fill="#E07B3E" opacity="0.15"/>
+  
+  <!-- Left side - Main content -->
+  <g>
+    <!-- Badge -->
+    <rect x="80" y="60" width="280" height="50" rx="25" fill="url(#orangeGradLand)"/>
+    <text x="220" y="92" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="700" fill="#FFFFFF" text-anchor="middle">
+      TESTPILOT 2026
+    </text>
+    
+    <!-- Main headline -->
+    <text x="80" y="180" font-family="Inter, system-ui, sans-serif" font-size="64" font-weight="800" fill="#FFFFFF" text-anchor="start">
+      BLI MED I
+    </text>
+    <text x="80" y="250" font-family="Inter, system-ui, sans-serif" font-size="64" font-weight="800" fill="#E07B3E" text-anchor="start">
+      TESTPILOTEN!
+    </text>
+    
+    <!-- Subheadline -->
+    <text x="80" y="310" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="start" opacity="0.9">
+      Vi søker 50 håndverkere som vil forme
+    </text>
+    <text x="80" y="340" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="400" fill="#FFFFFF" text-anchor="start" opacity="0.9">
+      fremtidens håndverkerplattform
+    </text>
+    
+    <!-- CTA Button -->
+    <rect x="80" y="400" width="420" height="70" rx="35" fill="url(#orangeGradLand)"/>
+    <text x="290" y="442" font-family="Inter, system-ui, sans-serif" font-size="30" font-weight="700" fill="#FFFFFF" text-anchor="middle" alignment-baseline="central">
+      MELD DEG PÅ NÅ →
+    </text>
+    
+    <!-- Footer -->
+    <text x="80" y="520" font-family="Inter, system-ui, sans-serif" font-size="16" font-weight="500" fill="#FFFFFF" text-anchor="start" opacity="0.7" letter-spacing="2">
+      HÅNDTVERKEREN.NO
+    </text>
+  </g>
+  
+  <!-- Right side - Benefits -->
+  <rect x="620" y="80" width="520" height="470" rx="20" fill="#FFFFFF" opacity="0.1"/>
+  
+  <!-- Benefit 1 -->
+  <circle cx="660" cy="140" r="22" fill="#E07B3E"/>
+  <text x="690" y="140" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="700" fill="#E07B3E" text-anchor="start" alignment-baseline="central">
+    ✓
+  </text>
+  <text x="720" y="140" font-family="Inter, system-ui, sans-serif" font-size="26" font-weight="600" fill="#FFFFFF" text-anchor="start" alignment-baseline="central">
+    GRATIS for pilotperioden
+  </text>
+  
+  <!-- Benefit 2 -->
+  <circle cx="660" cy="220" r="22" fill="#E07B3E"/>
+  <text x="690" y="220" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="700" fill="#E07B3E" text-anchor="start" alignment-baseline="central">
+    ✓
+  </text>
+  <text x="720" y="220" font-family="Inter, system-ui, sans-serif" font-size="26" font-weight="600" fill="#FFFFFF" text-anchor="start" alignment-baseline="central">
+    Ubegrenset antall kunder
+  </text>
+  
+  <!-- Benefit 3 -->
+  <circle cx="660" cy="300" r="22" fill="#E07B3E"/>
+  <text x="690" y="300" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="700" fill="#E07B3E" text-anchor="start" alignment-baseline="central">
+    ✓
+  </text>
+  <text x="720" y="300" font-family="Inter, system-ui, sans-serif" font-size="26" font-weight="600" fill="#FFFFFF" text-anchor="start" alignment-baseline="central">
+    Eksklusiv early access
+  </text>
+  
+  <!-- Benefit 4 -->
+  <circle cx="660" cy="380" r="22" fill="#E07B3E"/>
+  <text x="690" y="380" font-family="Inter, system-ui, sans-serif" font-size="15" font-weight="700" fill="#E07B3E" text-anchor="start" alignment-baseline="central">
+    ✓
+  </text>
+  <text x="720" y="380" font-family="Inter, system-ui, sans-serif" font-size="26" font-weight="600" fill="#FFFFFF" text-anchor="start" alignment-baseline="central">
+    Påvirk plattformens utvikling
+  </text>
+  
+  <!-- Limited spots badge -->
+  <rect x="660" y="450" width="450" height="60" rx="10" fill="#E07B3E" opacity="0.2"/>
+  <text x="885" y="485" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="700" fill="#E07B3E" text-anchor="middle" alignment-baseline="central">
+    ⚡ KUN 50 PLASSER TILGJENGELIG
+  </text>
+</svg>

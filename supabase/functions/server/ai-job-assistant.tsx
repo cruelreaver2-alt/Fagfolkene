@@ -1052,27 +1052,33 @@ export async function generateJobDescription(
       })
       .join('\n');
 
-    const systemPrompt = `Du er en hjelpsom assistent som lager profesjonelle jobbeskrivelser for håndverkere.
+    const systemPrompt = `Du er en ekspert på å skrive profesjonelle jobbeskrivelser for norske håndverkere.
 
-Basert på kundens svar, lag en komplett, strukturert jobbeskrivelse som inneholder all relevant informasjon.
+Din oppgave er å lage en SAMMENHENGENDE, FLYTENDE TEKST som beskriver jobben på en naturlig måte.
 
-Format:
-- Tydelig overskrift (VERSALER)
-- Strukturert med seksjoner
-- Punktliste der relevant
-- Profesjonell tone
-- All viktig informasjon inkludert
-- Anslått budsjett-range HVIS det er nok informasjon (ikke oppgi hvis usikker)
+VIKTIGE REGLER:
+1. Skriv som et BREV eller BESKRIVELSE, ikke som punktliste
+2. Bruk hele setninger og naturlig språkflyt
+3. Integrer all informasjon på en lesbar måte
+4. Start med en kort intro om hva som skal gjøres
+5. Beskriv deretter omfanget, spesielle behov, og viktige detaljer
+6. Avslutt med praktisk informasjon (tidspunkt, tilgang, etc.)
+7. IKKE bruk strekpunkter eller nummererte lister
+8. IKKE list opp "spørsmål: svar" format
+9. Skriv naturlig norsk bokmål som om du beskriver jobben til en venn
+
+EKSEMPEL PÅ GOD STIL:
+"Jeg trenger hjelp til å installere en varmepumpe i stua mi på cirka 30 kvm. Veggen der innedelen skal monteres er i gips, og jeg ønsker at enheten henges høyt på veggen for best luftsirkulasjon. Utedelen skal plasseres på baksiden av huset ved terrassen, der den kan stå på bakken med bakkestativ. Det er allerede jordet stikkontakt både inne og ute i nærheten av monteringsstedene. Huset er av nyere standard med god isolasjon, og jeg har fleksibel tidsplan for gjennomføring."
 
 Kategori: ${category}
-Språk: Norsk (Bokmål)`;
+Språk: Norsk (Bokmål)
+Tone: Profesjonell men personlig og lesbar`;
 
-    const userPrompt = `Initial beskrivelse fra kunde: "${initialDescription}"
+    const userPrompt = `${initialDescription ? `Kundens opprinnelige beskrivelse: "${initialDescription}"\n\n` : ''}Basert på disse svarene, lag en SAMMENHENGENDE og NATURLIG jobbeskrivelse (ikke punktliste):
 
-Svar på oppfølgingsspørsmål:
 ${answersText}
 
-Lag en komplett, profesjonell jobbeskrivelse som håndverkere kan bruke til å gi gode tilbud:`;
+Lag nå en profesjonell, flytende beskrivelse som håndverkere lett kan forstå:`; 
 
     const response = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
@@ -1081,7 +1087,7 @@ Lag en komplett, profesjonell jobbeskrivelse som håndverkere kan bruke til å g
         'Authorization': `Bearer ${openaiApiKey}`,
       },
       body: JSON.stringify({
-        model: 'gpt-4',
+        model: 'gpt-4o-mini',
         messages: [
           { role: 'system', content: systemPrompt },
           { role: 'user', content: userPrompt }
@@ -1117,102 +1123,279 @@ function generateSimpleDescription(
   initialDescription: string,
   answers: Record<string, any>
 ): string {
-  let description = `${category.toUpperCase()}\n\n`;
-  description += `${initialDescription}\n\n`;
+  // Build a natural, flowing description instead of bullet points
   
-  // Special handling for cladding/panel work
-  if (answers.workType === 'Kledning/panel (vegg/fasade)' && answers.wallSize) {
-    description += `KLEDNINGSARBEID - DETALJERT BESKRIVELSE\n\n`;
+  let parts: string[] = [];
+  
+  // Start with initial description if provided
+  if (initialDescription && initialDescription.trim()) {
+    parts.push(initialDescription);
+  }
+  
+  // Category-specific intelligent text generation
+  if (category === 'varmepumpe') {
+    const pumpType = answers.pumpType || 'varmepumpe';
+    const sqm = answers.sqm || 'ukjent areal';
+    const roomSize = answers.roomSize || 'ukjent størrelse';
     
-    // Parse wall size
-    const sizeMatch = answers.wallSize.match(/(\d+)\s*m?\s*x\s*(\d+)\s*m?/i);
-    if (sizeMatch) {
-      const length = parseFloat(sizeMatch[1]);
-      const height = parseFloat(sizeMatch[2]);
-      const area = length * height;
+    parts.push(`Jeg trenger hjelp til installasjon av ${pumpType}.`);
+    
+    if (answers.sqm) {
+      parts.push(`Boligen som skal oppvarmes er på cirka ${sqm} kvadratmeter.`);
+    }
+    
+    if (answers.roomSize) {
+      parts.push(`Rommet der innedelen skal monteres er på ${roomSize} kvm.`);
+    }
+    
+    if (answers.indoorWallType) {
+      parts.push(`Veggen for innedel er av ${answers.indoorWallType.toLowerCase()}.`);
+    }
+    
+    if (answers.outdoorPlacement) {
+      parts.push(`Utedelen skal ${answers.outdoorPlacement.toLowerCase()}.`);
+    }
+    
+    if (answers.outdoorWallType && !answers.outdoorPlacement?.includes('bakken')) {
+      parts.push(`Utevegg er av ${answers.outdoorWallType.toLowerCase()}.`);
+    }
+    
+    if (answers.distance) {
+      parts.push(`Avstanden mellom innedel og utedel er ${answers.distance.toLowerCase()}.`);
+    }
+    
+    if (answers.groundedOutletIndoor && answers.groundedOutletOutdoor) {
+      const indoorPower = answers.groundedOutletIndoor;
+      const outdoorPower = answers.groundedOutletOutdoor;
       
-      description += `Veggstørrelse: ${length}m lang x ${height}m høy (${area} kvm)\n\n`;
-      
-      // Calculate material needed
-      if (answers.claddingType?.includes('Liggende')) {
-        // Horizontal cladding - calculate linear meters
-        const boardWidth = 0.12; // Assume 12cm boards (standard)
-        const overlap = 0.02; // 2cm overlap
-        const effectiveWidth = boardWidth - overlap;
-        const numberOfBoards = Math.ceil(height / effectiveWidth);
-        const linearMeters = numberOfBoards * length;
-        const wastePercentage = 1.15; // 15% waste
-        const totalLinearMeters = Math.ceil(linearMeters * wastePercentage);
-        
-        description += `MATERIALBEREGNING (grov estimat):\n`;
-        description += `• Type: Liggende kledning\n`;
-        description += `• Antall bord som trengs: ca. ${numberOfBoards} stk à ${length}m\n`;
-        description += `• Lineære meter totalt: ca. ${totalLinearMeters}m (inkl. 15% svinn)\n`;
-        description += `• Areal: ${area} kvm\n\n`;
-      } else if (answers.claddingType?.includes('Stående')) {
-        // Vertical cladding
-        const boardWidth = 0.10; // Assume 10cm boards (standard for vertical)
-        const gap = 0.01; // 1cm gap
-        const effectiveWidth = boardWidth + gap;
-        const numberOfBoards = Math.ceil(length / effectiveWidth);
-        const linearMeters = numberOfBoards * height;
-        const wastePercentage = 1.15; // 15% waste
-        const totalLinearMeters = Math.ceil(linearMeters * wastePercentage);
-        
-        description += `MATERIALBEREGNING (grov estimat):\n`;
-        description += `• Type: Stående kledning\n`;
-        description += `• Antall bord som trengs: ca. ${numberOfBoards} stk à ${height}m\n`;
-        description += `• Lineære meter totalt: ca. ${totalLinearMeters}m (inkl. 15% svinn)\n`;
-        description += `• Areal: ${area} kvm\n\n`;
+      if (indoorPower.includes('innen 2 meter') && outdoorPower.includes('innen 2 meter')) {
+        parts.push('Det er jordet stikkontakt i nærheten av både innedel og utedel.');
+      } else if (indoorPower.includes('Nei') || outdoorPower.includes('Nei')) {
+        parts.push('Det må trekkes ny strøm til én eller begge enhetene.');
       } else {
-        description += `AREAL:\n`;
-        description += `• ${area} kvm fasade som skal kles\n\n`;
-      }
-    } else {
-      description += `Størrelse: ${answers.wallSize}\n\n`;
-    }
-    
-    if (answers.claddingType) {
-      description += `Type kledning: ${answers.claddingType}\n`;
-    }
-    
-    if (answers.claddingMaterial && Array.isArray(answers.claddingMaterial)) {
-      description += `Ønsket materiale: ${answers.claddingMaterial.join(', ')}\n`;
-    }
-    
-    if (answers.removeOld === 'Ja') {
-      description += `• Gammel kledning skal fjernes først\n`;
-    }
-    
-    if (answers.surfaceTreatment) {
-      description += `Overflatebehandling: ${answers.surfaceTreatment}\n`;
-      if (answers.color) {
-        description += `Farge: ${answers.color}\n`;
+        parts.push(`Strømtilgang: ${indoorPower.toLowerCase()} for inne, ${outdoorPower.toLowerCase()} for ute.`);
       }
     }
     
-    description += `\n`;
+    if (answers.insulation) {
+      parts.push(`Boligen har ${answers.insulation.toLowerCase()}.`);
+    }
+    
+    if (answers.propertyAge) {
+      parts.push(`Bygget er ${answers.propertyAge.toLowerCase()}.`);
+    }
+    
+    if (answers.materials) {
+      if (answers.materials === 'Ja, har kjøpt') {
+        parts.push('Varmepumpen er allerede kjøpt.');
+        if (answers.brand) {
+          parts.push(`Modell: ${answers.brand}.`);
+        }
+      } else if (answers.materials.includes('vet hvilken')) {
+        parts.push('Jeg vet hvilken pumpe jeg vil ha.');
+        if (answers.brand) {
+          parts.push(`${answers.brand}.`);
+        }
+      } else {
+        parts.push('Jeg trenger hjelp med å velge riktig varmepumpe.');
+      }
+    }
+    
+    if (answers.access && Array.isArray(answers.access) && answers.access.length > 0) {
+      parts.push(`Tilkomst: ${answers.access.join(', ').toLowerCase()}.`);
+    }
+    
+    if (answers.specialConsiderations) {
+      parts.push(`Spesielle hensyn: ${answers.specialConsiderations}`);
+    }
+    
+    if (answers.timeline) {
+      parts.push(`Tidslinje: ${answers.timeline.toLowerCase()}.`);
+    }
+    
+  } else if (category === 'Baderomsrenovering') {
+    parts.push('Jeg skal renovere badet.');
+    
+    if (answers.size) {
+      parts.push(`Badet er på ${answers.size} kvadratmeter.`);
+    }
+    
+    if (answers.scope && Array.isArray(answers.scope) && answers.scope.length > 0) {
+      parts.push(`Det skal byttes: ${answers.scope.join(', ').toLowerCase()}.`);
+    }
+    
+    if (answers.materials) {
+      if (answers.materials === 'Ja, har kjøpt alt') {
+        parts.push('Alle materialer er allerede kjøpt.');
+      } else if (answers.materials === 'Nei, håndverker leverer alt') {
+        parts.push('Håndverker leverer alle materialer.');
+      } else if (answers.materials.includes('Trenger hjelp')) {
+        parts.push('Jeg trenger hjelp med materialvalg.');
+      }
+    }
+    
+    if (answers.propertyType) {
+      parts.push(`Boligen er ${answers.propertyType === 'Leilighet' ? 'en leilighet' : 'et hus'}.`);
+      if (answers.floor && answers.propertyType === 'Leilighet') {
+        parts.push(`${answers.floor}. etasje.`);
+      }
+    }
+    
+    if (answers.alternative) {
+      parts.push(answers.alternative === 'Ja' 
+        ? 'Vi har alternativt bad å bruke under arbeidet.'
+        : 'Vi har ikke annet bad tilgjengelig.');
+    }
+    
+    if (answers.timeline) {
+      parts.push(`Ønsket oppstart: ${answers.timeline.toLowerCase()}.`);
+    }
+    
+  } else if (category === 'maling') {
+    parts.push('Jeg trenger malerarbeid.');
+    
+    if (answers.what && Array.isArray(answers.what) && answers.what.length > 0) {
+      parts.push(`Skal males: ${answers.what.join(', ').toLowerCase()}.`);
+    }
+    
+    if (answers.rooms) {
+      parts.push(`Antall rom: ${answers.rooms}.`);
+    }
+    
+    if (answers.sqm) {
+      parts.push(`Totalt areal: cirka ${answers.sqm} kvadratmeter.`);
+    }
+    
+    if (answers.coats) {
+      parts.push(`Det skal males ${answers.coats.toLowerCase()}.`);
+    }
+    
+    if (answers.prep && Array.isArray(answers.prep) && answers.prep.length > 0) {
+      parts.push(`Forarbeid: ${answers.prep.join(', ').toLowerCase()}.`);
+    }
+    
+    if (answers.paint === 'Ja' && answers.paintType) {
+      parts.push(`Ønsket maling: ${answers.paintType.toLowerCase()}.`);
+    } else if (answers.paint === 'Nei, trenger hjelp') {
+      parts.push('Jeg trenger hjelp med fargevalg.');
+    }
+    
+  } else if (category === 'trevare') {
+    if (answers.workType) {
+      parts.push(`Type arbeid: ${answers.workType.toLowerCase()}.`);
+    }
+    
+    if (answers.workType === 'Kledning/panel (vegg/fasade)') {
+      if (answers.wallSize) {
+        const sizeMatch = answers.wallSize.match(/(\d+)\s*m?\s*x\s*(\d+)\s*m?/i);
+        if (sizeMatch) {
+          const length = parseFloat(sizeMatch[1]);
+          const height = parseFloat(sizeMatch[2]);
+          const area = length * height;
+          parts.push(`Veggen som skal kles er ${length} meter lang og ${height} meter høy, totalt ${area} kvadratmeter.`);
+        } else {
+          parts.push(`Størrelse: ${answers.wallSize}.`);
+        }
+      }
+      
+      if (answers.claddingType) {
+        parts.push(`Type kledning: ${answers.claddingType.toLowerCase()}.`);
+      }
+      
+      if (answers.claddingMaterial && Array.isArray(answers.claddingMaterial)) {
+        parts.push(`Ønsket materiale: ${answers.claddingMaterial.join(', ').toLowerCase()}.`);
+      }
+      
+      if (answers.removeOld === 'Ja') {
+        parts.push('Gammel kledning skal fjernes først.');
+      }
+      
+      if (answers.surfaceTreatment) {
+        parts.push(`Overflatebehandling: ${answers.surfaceTreatment.toLowerCase()}.`);
+        if (answers.color) {
+          parts.push(`Farge: ${answers.color}.`);
+        }
+      }
+    } else if (answers.scope) {
+      parts.push(`Omfang: ${answers.scope}.`);
+    }
+    
+    if (answers.location) {
+      parts.push(`Arbeidet skal gjøres ${answers.location.toLowerCase()}.`);
+    }
+    
+    if (answers.materials) {
+      parts.push(`Materialer: ${answers.materials.toLowerCase()}.`);
+    }
+    
+  } else if (category === 'elektrisk') {
+    if (answers.workType && Array.isArray(answers.workType) && answers.workType.length > 0) {
+      parts.push(`Type arbeid: ${answers.workType.join(', ').toLowerCase()}.`);
+    }
+    
+    if (answers.quantity) {
+      parts.push(`Antall uttak/brytere: ${answers.quantity}.`);
+    }
+    
+    if (answers.rooms) {
+      parts.push(`Antall rom: ${answers.rooms}.`);
+    }
+    
+    if (answers.grooving) {
+      parts.push(answers.grooving === 'Ja' 
+        ? 'Det må graves/spores i vegger.'
+        : 'Ingen graving i vegger nødvendig.');
+    }
+    
+    if (answers.age) {
+      parts.push(`Anleggets alder: ${answers.age.toLowerCase()}.`);
+    }
+    
+  } else if (category === 'ror') {
+    if (answers.workType) {
+      parts.push(`Type arbeid: ${answers.workType.toLowerCase()}.`);
+    }
+    
+    if (answers.specificJob && Array.isArray(answers.specificJob) && answers.specificJob.length > 0) {
+      parts.push(`Skal installeres/byttes: ${answers.specificJob.join(', ').toLowerCase()}.`);
+    }
+    
+    if (answers.location && Array.isArray(answers.location) && answers.location.length > 0) {
+      parts.push(`Plassering: ${answers.location.join(', ').toLowerCase()}.`);
+    }
+    
+    if (answers.urgency) {
+      parts.push(`Hastegrad: ${answers.urgency.toLowerCase()}.`);
+    }
+    
+  } else if (category === 'entreprenor') {
+    if (answers.workType && Array.isArray(answers.workType) && answers.workType.length > 0) {
+      parts.push(`Type arbeid: ${answers.workType.join(', ').toLowerCase()}.`);
+    }
+    
+    if (answers.scope) {
+      parts.push(`Omfang: ${answers.scope}.`);
+    }
+    
+    if (answers.access) {
+      parts.push(`Tilkomst: ${answers.access.toLowerCase()}.`);
+    }
+    
+  } else {
+    // Generic fallback for other categories
+    for (const [key, value] of Object.entries(answers)) {
+      if (Array.isArray(value) && value.length > 0) {
+        parts.push(`${key}: ${value.join(', ')}.`);
+      } else if (value && typeof value === 'string') {
+        parts.push(`${key}: ${value}.`);
+      } else if (typeof value === 'number') {
+        parts.push(`${key}: ${value}.`);
+      }
+    }
   }
   
-  description += `DETALJER:\n`;
-
-  for (const [key, value] of Object.entries(answers)) {
-    // Skip already displayed keys for cladding
-    if (answers.workType === 'Kledning/panel (vegg/fasade)' && 
-        ['workType', 'wallSize', 'claddingType', 'claddingMaterial', 'removeOld', 'surfaceTreatment', 'color'].includes(key)) {
-      continue;
-    }
-    
-    if (Array.isArray(value) && value.length > 0) {
-      description += `• ${key}: ${value.join(', ')}\n`;
-    } else if (value && typeof value === 'string') {
-      description += `• ${key}: ${value}\n`;
-    } else if (typeof value === 'number') {
-      description += `• ${key}: ${value}\n`;
-    }
-  }
-
-  return description;
+  // Join all parts with proper spacing
+  return parts.join(' ');
 }
 
 // ==========================================

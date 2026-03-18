@@ -185,10 +185,10 @@ export function MyOffers() {
         </div>
 
         {/* Filter Tabs */}
-        <div className="bg-white rounded-lg border border-[#E5E7EB] p-2 mb-6 flex gap-2">
+        <div className="bg-white rounded-lg border border-[#E5E7EB] p-2 mb-6 flex flex-wrap gap-2">
           <button
             onClick={() => setStatusFilter("all")}
-            className={`flex-1 h-10 rounded-lg font-medium transition-colors ${
+            className={`flex-1 min-w-[100px] h-10 px-2 rounded-lg font-medium transition-colors text-sm md:text-base ${
               statusFilter === "all"
                 ? "bg-[#17384E] text-white"
                 : "text-[#6B7280] hover:bg-[#F3F4F6]"
@@ -198,7 +198,7 @@ export function MyOffers() {
           </button>
           <button
             onClick={() => setStatusFilter("pending")}
-            className={`flex-1 h-10 rounded-lg font-medium transition-colors ${
+            className={`flex-1 min-w-[100px] h-10 px-2 rounded-lg font-medium transition-colors text-sm md:text-base ${
               statusFilter === "pending"
                 ? "bg-yellow-600 text-white"
                 : "text-[#6B7280] hover:bg-[#F3F4F6]"
@@ -208,7 +208,7 @@ export function MyOffers() {
           </button>
           <button
             onClick={() => setStatusFilter("accepted")}
-            className={`flex-1 h-10 rounded-lg font-medium transition-colors ${
+            className={`flex-1 min-w-[100px] h-10 px-2 rounded-lg font-medium transition-colors text-sm md:text-base ${
               statusFilter === "accepted"
                 ? "bg-green-600 text-white"
                 : "text-[#6B7280] hover:bg-[#F3F4F6]"
@@ -218,7 +218,7 @@ export function MyOffers() {
           </button>
           <button
             onClick={() => setStatusFilter("rejected")}
-            className={`flex-1 h-10 rounded-lg font-medium transition-colors ${
+            className={`flex-1 min-w-[100px] h-10 px-2 rounded-lg font-medium transition-colors text-sm md:text-base ${
               statusFilter === "rejected"
                 ? "bg-red-600 text-white"
                 : "text-[#6B7280] hover:bg-[#F3F4F6]"

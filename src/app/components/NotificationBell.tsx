@@ -25,13 +25,19 @@ export function NotificationBell() {
   const dropdownRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
-    loadNotifications();
-    
-    // Poll for new notifications every 10 seconds
-    const interval = setInterval(loadNotifications, 10000);
-    
-    return () => clearInterval(interval);
-  }, []);
+    if (userId) {
+      loadNotifications();
+      
+      // Poll for new notifications every 30 seconds (reduced from 10s to save resources)
+      const interval = setInterval(() => {
+        if (userId) {
+          loadNotifications();
+        }
+      }, 30000);
+      
+      return () => clearInterval(interval);
+    }
+  }, [userId]);
 
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
@@ -45,9 +51,13 @@ export function NotificationBell() {
   }, []);
 
   const loadNotifications = async () => {
+    if (!userId) {
+      return;
+    }
+
     try {
       const response = await fetch(
-        `https://${projectId}.supabase.co/functions/v1/make-server-8d200dba/notifications?userId=${userId}`,
+        `https://${projectId}.supabase.co/functions/v1/make-server-8d200dba/notifications/${userId}`,
         {
           headers: {
             Authorization: `Bearer ${publicAnonKey}`,
@@ -60,9 +70,15 @@ export function NotificationBell() {
         const notifs = data.notifications || [];
         setNotifications(notifs.slice(0, 10)); // Show latest 10
         setUnreadCount(notifs.filter((n: Notification) => !n.read).length);
+      } else {
+        // Silently use empty state
+        setNotifications([]);
+        setUnreadCount(0);
       }
     } catch (error) {
-      console.error("Error loading notifications:", error);
+      // Silently fail - don't show error to user
+      setNotifications([]);
+      setUnreadCount(0);
     }
   };
 
@@ -182,7 +198,7 @@ export function NotificationBell() {
 
       {/* Dropdown */}
       {isOpen && (
-        <div className="absolute right-0 top-12 w-96 bg-white rounded-lg shadow-xl border border-[#E5E7EB] z-50 max-h-[600px] flex flex-col">
+        <div className="absolute right-0 top-12 w-screen max-w-md md:w-96 bg-white rounded-lg shadow-xl border border-[#E5E7EB] z-50 max-h-[calc(100vh-100px)] md:max-h-[600px] flex flex-col">
           {/* Header */}
           <div className="p-4 border-b border-[#E5E7EB] flex items-center justify-between">
             <h3 className="font-semibold text-[#111827]">
@@ -198,7 +214,7 @@ export function NotificationBell() {
                 <button
                   onClick={markAllAsRead}
                   disabled={loading}
-                  className="text-xs text-[#E07B3E] hover:underline"
+                  className="text-xs text-[#E07B3E] hover:underline touch-manipulation"
                 >
                   {loading ? "..." : "Merk alle som lest"}
                 </button>
@@ -206,7 +222,7 @@ export function NotificationBell() {
               <Link
                 to="/varslinger"
                 onClick={() => setIsOpen(false)}
-                className="text-xs text-[#E07B3E] hover:underline"
+                className="text-xs text-[#E07B3E] hover:underline touch-manipulation"
               >
                 Se alle
               </Link>

@@ -125,10 +125,111 @@ export function OfferBuilder() {
 
   // Demo mode for testing Pro features
   const [demoProMode, setDemoProMode] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
     loadJobDetails();
   }, [jobId]);
+
+  // Submit offer to backend
+  const handleSubmitOffer = async () => {
+    if (!job) {
+      alert("Kunne ikke laste jobbdetaljer. Vennligst prøv igjen.");
+      return;
+    }
+
+    // Validation
+    if (!laborCost || parseFloat(laborCost) <= 0) {
+      alert("Vennligst legg til arbeidskostnad");
+      return;
+    }
+
+    if (!offerDescription.trim()) {
+      alert("Vennligst legg til en beskrivelse av tilbudet");
+      return;
+    }
+
+    setSubmitting(true);
+
+    try {
+      // Get supplier info from localStorage
+      const supplierId = localStorage.getItem("userId");
+      const supplierName = localStorage.getItem("userName");
+      
+      if (!supplierId) {
+        alert("Kunne ikke finne brukerinformasjon. Vennligst logg inn på nytt.");
+        setSubmitting(false);
+        return;
+      }
+
+      // Calculate total price
+      const materialsCost = selectedMaterials.reduce(
+        (sum, m) => sum + m.price * m.quantity,
+        0
+      );
+      const totalPrice = materialsCost + parseFloat(laborCost);
+
+      // Prepare offer data
+      const offerData = {
+        jobId: job.id,
+        supplierId,
+        customerId: job.customerId,
+        price: totalPrice,
+        description: offerDescription,
+        duration: timeline || "",
+        warranty: warranty || "",
+        materials: selectedMaterials.map(m => ({
+          name: m.name,
+          quantity: m.quantity,
+          unit: m.unit,
+          price: m.price,
+          total: m.price * m.quantity,
+        })),
+        laborCost: parseFloat(laborCost),
+        paymentOption,
+        depositPercentage: paymentOption === "upfront" ? depositPercentage : 0,
+        supplierName,
+        customerEmail: job.customerEmail || "",
+        customerName: job.customerName || "",
+      };
+
+      // Send offer to backend
+      const response = await fetch(
+        `https://${projectId}.supabase.co/functions/v1/make-server-8d200dba/offers`,
+        {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${publicAnonKey}`,
+          },
+          body: JSON.stringify(offerData),
+        }
+      );
+
+      if (!response.ok) {
+        const errorData = await response.json().catch(() => ({}));
+        throw new Error(errorData.error || "Kunne ikke sende tilbud");
+      }
+
+      const result = await response.json();
+      console.log("✅ Offer sent successfully:", result);
+
+      // Show success message
+      alert(`✅ Tilbud sendt til kunden!\n\nTotalpris: ${totalPrice.toLocaleString('nb-NO')} kr\n\nKunden vil motta en e-post og kan se tilbudet på sin dashboard.`);
+      
+      // Navigate back to dashboard
+      navigate("/leverandør-dashboard");
+    } catch (error) {
+      console.error("Error submitting offer:", error);
+      alert(
+        error instanceof Error
+          ? `Feil ved sending av tilbud: ${error.message}`
+          : "Kunne ikke sende tilbud. Vennligst prøv igjen."
+      );
+    } finally {
+      setSubmitting(false);
+    }
+  };
 
   const loadJobDetails = async () => {
     try {
@@ -1360,6 +1461,7 @@ Alle materialer er inkludert i prisen. Jeg bruker kun materialer av høy kvalite
                       { id: "trevare", label: "Tømrer/Trevare" },
                       { id: "elektrisk", label: "Elektriker" },
                       { id: "ror", label: "Rørlegger" },
+                      { id: "varmepumper", label: "Varmepumper" },
                       { id: "all", label: "Alle" },
                     ].map((cat) => (
                       <button
@@ -3022,11 +3124,21 @@ Alle materialer er inkludert i prisen. Jeg bruker kun materialer av høy kvalite
 
             {/* Submit Button */}
             <button
-              onClick={() => alert("Tilbud sendt! (demo)")}
-              className="w-full h-12 bg-[#E07B3E] text-white rounded-lg font-semibold hover:bg-[#d16f35] transition-colors flex items-center justify-center gap-2"
+              onClick={handleSubmitOffer}
+              disabled={submitting}
+              className="w-full h-12 bg-[#E07B3E] text-white rounded-lg font-semibold hover:bg-[#d16f35] transition-colors flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <CheckCircle className="w-5 h-5" />
-              Send tilbud
+              {submitting ? (
+                <>
+                  <div className="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                  Sender tilbud...
+                </>
+              ) : (
+                <>
+                  <CheckCircle className="w-5 h-5" />
+                  Send tilbud
+                </>
+              )}
             </button>
           </div>
         </div>

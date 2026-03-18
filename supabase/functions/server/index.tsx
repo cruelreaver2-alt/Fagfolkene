@@ -5,6 +5,13 @@ import { createClient } from "jsr:@supabase/supabase-js@2";
 import * as kv from "./kv_store.tsx";
 import { getTestPilotInviteEmail } from "./email-templates.tsx";
 import { URLS, getSignupUrl, EMAIL_CONFIG } from './config.tsx';
+import { 
+  jobQuestions, 
+  generateJobDescription, 
+  estimateBudget 
+} from './ai-job-assistant.tsx';
+import { detectSecondaryTrades, generateSecondaryJobPrompt } from './cross-trade-detector.tsx';
+import { generateChatResponse } from './chat-ai.tsx';
 
 const app = new Hono();
 
@@ -28,6 +35,133 @@ app.get("/make-server-8d200dba/health", (c) => {
 // ==========================================
 // AUTHENTICATION
 // ==========================================
+
+// Generate 6-digit verification code
+function generateVerificationCode(): string {
+  return Math.floor(100000 + Math.random() * 900000).toString();
+}
+
+// Send verification code to email
+app.post("/make-server-8d200dba/auth/send-verification", async (c) => {
+  try {
+    const { email, name } = await c.req.json();
+    if (!email) {
+      return c.json({ error: "E-post er påkrevd" }, 400);
+    }
+
+    // Generate 6-digit code
+    const code = generateVerificationCode();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+    // Store code in KV
+    await kv.set(`verification-code:${email.toLowerCase()}`, {
+      code,
+      expiresAt: expiresAt.toISOString(),
+      createdAt: new Date().toISOString(),
+    });
+
+    // Send email with verification code
+    const emailHtml = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        </head>
+        <body style="margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #F8FAFC;">
+          <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color: #F8FAFC; padding: 40px 0;">
+            <tr>
+              <td align="center">
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="600" style="background-color: #FFFFFF; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);">
+                  
+                  <!-- Header -->
+                  <tr>
+                    <td style="background: linear-gradient(135deg, #17384E 0%, #1a4a63 100%); padding: 48px 40px; text-align: center;">
+                      <h1 style="margin: 0; color: #FFFFFF; font-size: 32px; font-weight: 700; letter-spacing: -0.5px;">Håndtverkeren</h1>
+                      <p style="margin: 12px 0 0 0; color: #E5E7EB; font-size: 16px;">Bekreft din konto</p>
+                    </td>
+                  </tr>
+
+                  <!-- Body -->
+                  <tr>
+                    <td style="padding: 48px 40px;">
+                      <p style="margin: 0 0 24px 0; color: #111827; font-size: 16px; line-height: 1.6;">
+                        Hei ${name || 'der'},
+                      </p>
+                      <p style="margin: 0 0 32px 0; color: #6B7280; font-size: 15px; line-height: 1.6;">
+                        Takk for at du registrerer deg på Håndtverkeren! For å bekrefte din e-postadresse, vennligst bruk denne verifiseringskoden:
+                      </p>
+
+                      <!-- Verification Code -->
+                      <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="margin: 32px 0;">
+                        <tr>
+                          <td align="center" style="background-color: #F3F4F6; border-radius: 12px; padding: 32px;">
+                            <div style="font-size: 48px; font-weight: 700; color: #17384E; letter-spacing: 8px; font-family: 'Courier New', monospace;">
+                              ${code}
+                            </div>
+                            <p style="margin: 16px 0 0 0; color: #6B7280; font-size: 14px;">
+                              Koden er gyldig i 10 minutter
+                            </p>
+                          </td>
+                        </tr>
+                      </table>
+
+                      <p style="margin: 32px 0 0 0; color: #6B7280; font-size: 14px; line-height: 1.6;">
+                        Hvis du ikke ba om denne koden, kan du ignorere denne e-posten.
+                      </p>
+                    </td>
+                  </tr>
+
+                  <!-- Footer -->
+                  <tr>
+                    <td style="background-color: #F9FAFB; padding: 32px 40px; text-align: center; border-top: 1px solid #E5E7EB;">
+                      <p style="margin: 0; color: #9CA3AF; font-size: 13px;">
+                        © ${new Date().getFullYear()} Håndtverkeren. Alle rettigheter reservert.
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </body>
+      </html>
+    `;
+
+    const result = await sendEmail(
+      email,
+      "Bekreft din konto - Håndtverkeren",
+      emailHtml
+    );
+
+    if (!result.success) {
+      console.error("Failed to send verification email:", result.error);
+      
+      // Return more specific error message
+      let userMessage = "Kunne ikke sende verifikasjonskode. ";
+      if (result.error?.includes("API key is invalid")) {
+        userMessage += "E-posttjenesten er ikke konfigurert riktig. Kontakt support.";
+      } else if (result.error?.includes("Domain not verified")) {
+        userMessage += "E-postdomenet er ikke verifisert. Kontakt support.";
+      } else if (result.error?.includes("not configured")) {
+        userMessage += "E-posttjenesten er ikke aktivert. Kontakt support.";
+      } else {
+        userMessage += "Vennligst prøv igjen eller kontakt support.";
+      }
+      
+      return c.json({ 
+        error: userMessage,
+        details: result.error // For debugging
+      }, 500);
+    }
+
+    console.log(`✅ Verification code sent to ${email}: ${code}`);
+    return c.json({ success: true, message: "Verifikasjonskode sendt til e-post" });
+  } catch (error) {
+    console.error("Error sending verification code:", error);
+    return c.json({ error: String(error) }, 500);
+  }
+});
 
 // Helper: Validate certifications based on category
 function validateCertifications(category: string, certifications: any[]): { valid: boolean; missing: string[]; status: string } {
@@ -79,11 +213,223 @@ function validateCertifications(category: string, certifications: any[]): { vali
 
 app.post("/make-server-8d200dba/auth/signup", async (c) => {
   try {
-    const { email, password, name, role, company, category, certifications, orgNumber, phone } = await c.req.json();
+    const { email, password, name, role, company, category, certifications, orgNumber, phone, verificationCode } = await c.req.json();
     if (!email || !password || !name || !role) {
       return c.json({ error: "Missing required fields" }, 400);
     }
 
+    // Verify the verification code
+    if (!verificationCode) {
+      return c.json({ error: "Verifikasjonskode er påkrevd" }, 400);
+    }
+
+    const storedData = await kv.get(`verification-code:${email.toLowerCase()}`);
+    
+    if (!storedData) {
+      return c.json({ error: "Ingen verifikasjonskode funnet. Vennligst send koden på nytt." }, 400);
+    }
+
+    // Check if code is expired
+    if (new Date(storedData.expiresAt) < new Date()) {
+      await kv.del(`verification-code:${email.toLowerCase()}`);
+      return c.json({ error: "Verifikasjonskoden har utløpt. Vennligst send en ny kode." }, 400);
+    }
+
+    // Check if code matches
+    if (storedData.code !== verificationCode) {
+      return c.json({ error: "Ugyldig verifikasjonskode. Vennligst prøv igjen." }, 400);
+    }
+
+    // Code is valid, delete it
+    await kv.del(`verification-code:${email.toLowerCase()}`);
+
+    // FOR PILOT PROGRAM: Store registration request for manual approval instead of auto-creating user
+    if (role === "supplier" || role === "leverandor") {
+      const requestId = `supplier-registration-${Date.now()}-${Math.random().toString(36).substring(7)}`;
+      const registrationRequest = {
+        id: requestId,
+        email,
+        password, // Will be used when admin approves
+        name,
+        company: company || name,
+        phone: phone || "",
+        orgNumber: orgNumber || "",
+        category: category || "",
+        certifications: certifications || [],
+        status: "pending",
+        submittedAt: new Date().toISOString(),
+      };
+
+      // Store the registration request
+      await kv.set(`pending-supplier:${email.toLowerCase()}`, registrationRequest);
+
+      // Send email notification to customer service
+      // NOTE: Using Resend free account - can only send to kundeservice@handtverkeren.no
+      // When domain is verified, you can send to any email address
+      const customerServiceEmail = "kundeservice@handtverkeren.no";
+      const signupNotificationHtml = `
+        <!DOCTYPE html>
+        <html>
+          <head>
+            <meta charset="utf-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+          </head>
+          <body style="margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #F8FAFC;">
+            <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color: #F8FAFC; padding: 40px 0;">
+              <tr>
+                <td align="center">
+                  <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="600" style="background-color: #FFFFFF; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);">
+                    
+                    <!-- Header -->
+                    <tr>
+                      <td style="background: linear-gradient(135deg, #17384E 0%, #E07B3E 100%); padding: 48px 40px; text-align: center;">
+                        <h1 style="margin: 0; color: #FFFFFF; font-size: 32px; font-weight: 700; letter-spacing: -0.5px;">🎉 Ny testpilot-registrering!</h1>
+                        <p style="margin: 12px 0 0 0; color: #E5E7EB; font-size: 16px;">En leverandør ønsker å bli med som testpilot</p>
+                      </td>
+                    </tr>
+
+                    <!-- Body -->
+                    <tr>
+                      <td style="padding: 48px 40px;">
+                        <p style="margin: 0 0 24px 0; color: #111827; font-size: 16px; line-height: 1.6;">
+                          En ny leverandør har sendt inn registreringsforespørsel for testpilot-programmet:
+                        </p>
+                        
+                        <!-- User Details -->
+                        <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="margin: 24px 0; background-color: #F9FAFB; border-radius: 8px; padding: 24px;">
+                          <tr>
+                            <td>
+                              <p style="margin: 0 0 12px 0; color: #6B7280; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
+                                Leverandørdetaljer
+                              </p>
+                              <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+                                <tr>
+                                  <td style="padding: 8px 0;">
+                                    <span style="color: #6B7280; font-size: 14px;">Kontaktperson:</span>
+                                  </td>
+                                  <td style="padding: 8px 0; text-align: right;">
+                                    <span style="color: #111827; font-size: 14px; font-weight: 600;">${name}</span>
+                                  </td>
+                                </tr>
+                                <tr>
+                                  <td style="padding: 8px 0;">
+                                    <span style="color: #6B7280; font-size: 14px;">Bedrift:</span>
+                                  </td>
+                                  <td style="padding: 8px 0; text-align: right;">
+                                    <span style="color: #111827; font-size: 14px; font-weight: 600;">${company || name}</span>
+                                  </td>
+                                </tr>
+                                <tr>
+                                  <td style="padding: 8px 0;">
+                                    <span style="color: #6B7280; font-size: 14px;">E-post:</span>
+                                  </td>
+                                  <td style="padding: 8px 0; text-align: right;">
+                                    <span style="color: #111827; font-size: 14px; font-weight: 600;">${email}</span>
+                                  </td>
+                                </tr>
+                                ${phone ? `
+                                <tr>
+                                  <td style="padding: 8px 0;">
+                                    <span style="color: #6B7280; font-size: 14px;">Telefon:</span>
+                                  </td>
+                                  <td style="padding: 8px 0; text-align: right;">
+                                    <span style="color: #111827; font-size: 14px; font-weight: 600;">${phone}</span>
+                                  </td>
+                                </tr>
+                                ` : ''}
+                                ${orgNumber ? `
+                                <tr>
+                                  <td style="padding: 8px 0;">
+                                    <span style="color: #6B7280; font-size: 14px;">Org.nr:</span>
+                                  </td>
+                                  <td style="padding: 8px 0; text-align: right;">
+                                    <span style="color: #111827; font-size: 14px; font-weight: 600;">${orgNumber}</span>
+                                  </td>
+                                </tr>
+                                ` : ''}
+                                ${category ? `
+                                <tr>
+                                  <td style="padding: 8px 0;">
+                                    <span style="color: #6B7280; font-size: 14px;">Kategori:</span>
+                                  </td>
+                                  <td style="padding: 8px 0; text-align: right;">
+                                    <span style="color: #111827; font-size: 14px; font-weight: 600;">${category === 'elektro' ? 'Elektriker' : category === 'ror' ? 'Rørlegger' : category === 'tre' ? 'Tømrer' : category === 'tak' ? 'Taktekkere' : category === 'maling' ? 'Maler' : category}</span>
+                                  </td>
+                                </tr>
+                                ` : ''}
+                                <tr>
+                                  <td style="padding: 8px 0;">
+                                    <span style="color: #6B7280; font-size: 14px;">Registreringsdato:</span>
+                                  </td>
+                                  <td style="padding: 8px 0; text-align: right;">
+                                    <span style="color: #111827; font-size: 14px; font-weight: 600;">${new Date().toLocaleDateString('nb-NO', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
+                                  </td>
+                                </tr>
+                              </table>
+                            </td>
+                          </tr>
+                        </table>
+
+                        <!-- Manual Review Notice -->
+                        <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="margin: 24px 0; background-color: #DBEAFE; border-radius: 8px; padding: 16px; border-left: 4px solid #3B82F6;">
+                          <tr>
+                            <td>
+                              <p style="margin: 0; color: #1E3A8A; font-size: 14px; font-weight: 600;">
+                                📋 Manuell godkjenning påkrevd
+                              </p>
+                              <p style="margin: 8px 0 0 0; color: #1E40AF; font-size: 13px;">
+                                Dette er en testpilot-registrering som krever manuell gjennomgang og godkjenning. Leverandøren venter på at du oppretter bruker og sender innloggingsinformasjon.
+                              </p>
+                            </td>
+                          </tr>
+                        </table>
+
+                        <p style="margin: 32px 0 0 0; color: #6B7280; font-size: 14px; line-height: 1.6;">
+                          <strong>Neste steg:</strong><br>
+                          1. Gjennomgå leverandørens informasjon<br>
+                          2. Opprett brukerkonto manuelt<br>
+                          3. Send e-post med innloggingsinformasjon og introduksjon til plattformen
+                        </p>
+                      </td>
+                    </tr>
+
+                    <!-- Footer -->
+                    <tr>
+                      <td style="background-color: #F9FAFB; padding: 32px 40px; text-align: center; border-top: 1px solid #E5E7EB;">
+                        <p style="margin: 0; color: #9CA3AF; font-size: 13px;">
+                          © ${new Date().getFullYear()} Håndtverkeren. Alle rettigheter reservert.
+                        </p>
+                      </td>
+                    </tr>
+                  </table>
+                </td>
+              </tr>
+            </table>
+          </body>
+        </html>
+      `;
+
+      // Send notification email to customer service
+      try {
+        await sendEmail(
+          customerServiceEmail,
+          `🎉 Ny testpilot-registrering: ${company || name}`,
+          signupNotificationHtml
+        );
+        console.log(`✅ Customer service notification sent for pending supplier: ${email}`);
+      } catch (error) {
+        console.error("Failed to send customer service notification:", error);
+        // Don't fail the signup if email fails
+      }
+
+      return c.json({
+        success: true,
+        message: "Registreringsforespørsel mottatt! Vi gjennomgår søknaden din og sender deg innloggingsinformasjon per e-post innen 1-2 virkedager.",
+        status: "pending",
+      });
+    }
+    
+    // Admin profile (superuser) - still auto-create for admin
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL') || '',
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '',
@@ -100,8 +446,7 @@ app.post("/make-server-8d200dba/auth/signup", async (c) => {
     }
 
     const userId = authData.user.id;
-    
-    // Admin profile (superuser)
+
     if (role === "admin") {
       const profile = {
         id: userId,
@@ -117,49 +462,6 @@ app.post("/make-server-8d200dba/auth/signup", async (c) => {
       return c.json({
         user: authData.user,
         message: "Admin-konto opprettet!",
-        profile,
-      });
-    }
-    
-    // Supplier profile with certification validation
-    if (role === "supplier" || role === "leverandor") {
-      const certsArray = certifications || [];
-      const validation = validateCertifications(category || "", certsArray);
-      
-      const profile = {
-        id: userId,
-        name,
-        company: company || name,
-        email,
-        phone: phone || "",
-        orgNumber: orgNumber || "",
-        category: category || "",
-        verified: validation.status === "approved",
-        verificationStatus: validation.status, // "approved" or "rejected"
-        rejectionReason: validation.missing.length > 0 
-          ? `Mangler obligatoriske sertifiseringer: ${validation.missing.join(", ")}`
-          : null,
-        certifications: certsArray,
-        memberSince: new Date().getFullYear().toString(),
-        completedJobs: 0,
-        rating: 0,
-        reviewCount: 0,
-        responseTime: "Ny",
-        responseRate: 0,
-        categories: category ? [category] : [],
-        createdAt: new Date().toISOString(),
-        lastVerified: validation.status === "approved" ? new Date().toISOString() : null,
-      };
-
-      await kv.set(`supplier-profile:${userId}`, profile);
-      
-      return c.json({
-        user: authData.user,
-        message: validation.status === "approved" 
-          ? "Kontoen er opprettet og godkjent! Du kan nå motta jobber."
-          : "Kontoen er opprettet, men mangler obligatoriske sertifiseringer.",
-        verificationStatus: validation.status,
-        missing: validation.missing,
         profile,
       });
     }
@@ -243,8 +545,17 @@ app.post("/make-server-8d200dba/requests", async (c) => {
     const jobId = `job-${Date.now()}-${Math.random().toString(36).substring(7)}`;
     const newJob = { ...job, id: jobId, createdAt: new Date().toISOString(), status: "open" };
     await kv.set(`job:${jobId}`, newJob);
+    
+    console.log(`✅ Created new job: ${jobId}`, {
+      category: newJob.category,
+      title: newJob.title,
+      customerId: newJob.customerId,
+      status: newJob.status
+    });
+    
     return c.json({ request: newJob });
   } catch (error) {
+    console.error("❌ Error creating job request:", error);
     return c.json({ error: String(error) }, 500);
   }
 });
@@ -257,11 +568,14 @@ app.get("/make-server-8d200dba/requests", async (c) => {
     const customerId = c.req.query("customerId");
     if (customerId) {
       const filtered = jobs.filter((job: any) => job.customerId === customerId);
+      console.log(`📋 Fetched ${filtered.length} jobs for customer ${customerId}`);
       return c.json({ requests: filtered });
     }
     
+    console.log(`📋 Fetched all ${jobs.length} jobs from database`);
     return c.json({ requests: jobs });
   } catch (error) {
+    console.error("❌ Error fetching job requests:", error);
     return c.json({ error: String(error) }, 500);
   }
 });
@@ -653,7 +967,7 @@ app.post("/make-server-8d200dba/messages", async (c) => {
 // Get messages for a request
 app.get("/make-server-8d200dba/messages/:requestId", async (c) => {
   try {
-    const requestId = c.params.requestId;
+    const requestId = c.req.param("requestId");
     const userId = c.req.query("userId");
     
     const allMessages = await kv.getByPrefix(`message:${requestId}:`);
@@ -683,7 +997,7 @@ app.get("/make-server-8d200dba/messages/:requestId", async (c) => {
 // Get all conversations for a user
 app.get("/make-server-8d200dba/conversations/:userId", async (c) => {
   try {
-    const userId = c.params.userId;
+    const userId = c.req.param("userId");
     const allMessages = await kv.getByPrefix("message:");
     
     // Group messages by requestId
@@ -754,7 +1068,7 @@ app.get("/make-server-8d200dba/conversations/:userId", async (c) => {
 // ==========================================
 
 // Send email using Resend API
-async function sendEmail(to: string, subject: string, html: string) {
+async function sendEmail(to: string, subject: string, html: string, retryWithDefaultDomain = true) {
   const resendApiKey = Deno.env.get("RESEND_API_KEY");
   
   if (!resendApiKey) {
@@ -762,7 +1076,21 @@ async function sendEmail(to: string, subject: string, html: string) {
     return { success: false, error: "Email service not configured" };
   }
 
+  // Check if API key looks valid (starts with re_)
+  if (!resendApiKey.startsWith("re_")) {
+    console.error("RESEND_API_KEY appears to be invalid - should start with 're_'");
+    return { success: false, error: "Invalid API key format" };
+  }
+
   try {
+    // Using verified subdomain mail.handtverkeren.no with Resend
+    // DNS records (SPF + DKIM) configured in Domeneshop for subdomain
+    const fromEmail = "noreply@mail.handtverkeren.no";
+    const fromName = "Håndtverkeren";
+    
+    console.log(`📧 Sending email to: ${to}, from: ${fromName} <${fromEmail}>`);
+    console.log(`📧 API Key present: ${resendApiKey ? 'YES' : 'NO'}, starts with 're_': ${resendApiKey?.startsWith('re_')}`);
+    
     const response = await fetch("https://api.resend.com/emails", {
       method: "POST",
       headers: {
@@ -770,7 +1098,7 @@ async function sendEmail(to: string, subject: string, html: string) {
         "Authorization": `Bearer ${resendApiKey}`,
       },
       body: JSON.stringify({
-        from: "Håndverkeren <noreply@handverkeren.no>",
+        from: `${fromName} <${fromEmail}>`,
         to: [to],
         subject,
         html,
@@ -780,11 +1108,40 @@ async function sendEmail(to: string, subject: string, html: string) {
     const data = await response.json();
 
     if (!response.ok) {
-      console.error("Email sending failed:", data);
-      return { success: false, error: data.message };
+      console.error("❌ Email sending failed:", {
+        statusCode: response.status,
+        error: data,
+        fromEmail,
+        to
+      });
+      
+      // Provide helpful error messages
+      if (response.status === 401) {
+        return { 
+          success: false, 
+          error: "API key is invalid. Please check your RESEND_API_KEY in Supabase secrets." 
+        };
+      } else if (response.status === 403) {
+        // Check if it's the testing email restriction
+        if (data.message?.includes("testing emails to your own email address")) {
+          const userEmail = data.message.match(/\(([^)]+)\)/)?.[1];
+          return { 
+            success: false, 
+            error: `Free Resend account can only send to ${userEmail}. Either verify a domain at resend.com/domains or test with that email address.` 
+          };
+        }
+        return { 
+          success: false, 
+          error: `Domain not verified. Error: ${JSON.stringify(data)}` 
+        };
+      } else if (data.message) {
+        return { success: false, error: data.message };
+      }
+      
+      return { success: false, error: `Email failed with status ${response.status}: ${JSON.stringify(data)}` };
     }
 
-    console.log("Email sent successfully:", data.id);
+    console.log("✅ Email sent successfully:", data.id);
     return { success: true, id: data.id };
   } catch (error) {
     console.error("Email sending error:", error);
@@ -1211,20 +1568,43 @@ app.post("/make-server-8d200dba/ai/generate-description", async (c) => {
     
     console.log("🔍 GENERATE DESCRIPTION REQUEST:");
     console.log("📊 Category:", category);
+    console.log("📝 Initial Description:", initialDescription);
     console.log("📝 Answers:", JSON.stringify(answers, null, 2));
     
-    if (!category || !initialDescription || !answers) {
-      return c.json({ error: "Missing required fields: category, initialDescription, answers" }, 400);
+    if (!category) {
+      console.error("❌ Missing category");
+      return c.json({ error: "Kategori mangler" }, 400);
+    }
+    
+    // initialDescription can be empty string - user wants AI to generate from scratch
+    if (initialDescription === undefined || initialDescription === null) {
+      console.error("❌ Missing initialDescription");
+      return c.json({ error: "Beskrivelse mangler" }, 400);
+    }
+    
+    if (!answers) {
+      console.error("❌ Missing answers");
+      return c.json({ error: "Svar mangler" }, 400);
     }
 
     // Generate description using AI
-    const description = await generateJobDescription(category, initialDescription, answers);
+    console.log("🤖 Generating description...");
+    const description = await generateJobDescription(category, initialDescription || "", answers);
+    
+    if (!description) {
+      console.error("❌ Generated description is empty");
+      return c.json({ error: "Kunne ikke generere beskrivelse" }, 500);
+    }
+    
+    console.log("✅ Description generated:", description.substring(0, 100) + "...");
     
     // Estimate budget if possible
+    console.log("💰 Estimating budget...");
     const budgetEstimate = estimateBudget(category, answers);
+    console.log("✅ Budget estimate:", budgetEstimate);
     
     // Detect secondary trades needed
-    console.log("🔍 CALLING detectSecondaryTrades...");
+    console.log("🔍 Detecting secondary trades...");
     const secondaryJobs = detectSecondaryTrades(category, answers);
     console.log("🎯 DETECTED SECONDARY JOBS:", secondaryJobs.length);
     console.log("📋 Secondary Jobs Details:", JSON.stringify(secondaryJobs, null, 2));
@@ -1235,6 +1615,7 @@ app.post("/make-server-8d200dba/ai/generate-description", async (c) => {
 
     console.log("✅ RESPONSE DATA:", { 
       hasDescription: !!description,
+      descriptionLength: description.length,
       hasBudgetEstimate: !!budgetEstimate,
       secondaryJobsCount: secondaryJobs.length,
       hasPrompt: !!secondaryJobPrompt
@@ -1249,7 +1630,980 @@ app.post("/make-server-8d200dba/ai/generate-description", async (c) => {
       category
     });
   } catch (error) {
-    console.error("Error generating description:", error);
+    console.error("❌ Error generating description:", error);
+    console.error("Error stack:", error instanceof Error ? error.stack : 'No stack');
+    return c.json({ 
+      error: error instanceof Error ? error.message : String(error),
+      details: "Kunne ikke generere beskrivelse. Vennligst prøv igjen."
+    }, 500);
+  }
+});
+
+// GDPR: Export all user data
+app.get("/make-server-8d200dba/gdpr/export/:userId", async (c) => {
+  try {
+    const userId = c.req.param("userId");
+    const accessToken = c.req.header("Authorization")?.split(" ")[1];
+
+    // Verify user is requesting their own data
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL') || '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '',
+    );
+    const { data: { user }, error: authError } = await supabase.auth.getUser(accessToken);
+    if (!user || user.id !== userId) {
+      return c.json({ error: "Unauthorized" }, 401);
+    }
+
+    // Collect all user data
+    const exportData: any = {
+      exportedAt: new Date().toISOString(),
+      userId,
+      profile: null,
+      jobs: [],
+      offers: [],
+      reviews: [],
+      messages: [],
+      notifications: [],
+    };
+
+    // Get profile based on role
+    const supplierProfile = await kv.get(`supplier-profile:${userId}`);
+    const customerProfile = await kv.get(`customer-profile:${userId}`);
+    const adminProfile = await kv.get(`admin-profile:${userId}`);
+    
+    exportData.profile = supplierProfile || customerProfile || adminProfile || null;
+
+    // Get all jobs (if customer)
+    if (customerProfile) {
+      const allJobs = await kv.getByPrefix("job:");
+      exportData.jobs = allJobs.filter((job: any) => job.customerId === userId);
+    }
+
+    // Get all offers (if supplier)
+    if (supplierProfile) {
+      const allOffers = await kv.getByPrefix("offer:");
+      exportData.offers = allOffers.filter((offer: any) => offer.supplierId === userId);
+    }
+
+    // Get reviews (both given and received)
+    const allReviews = await kv.getByPrefix("review:");
+    exportData.reviews = allReviews.filter(
+      (review: any) => review.customerId === userId || review.supplierId === userId
+    );
+
+    // Get messages
+    const allMessages = await kv.getByPrefix("message:");
+    exportData.messages = allMessages.filter(
+      (msg: any) => msg.senderId === userId || msg.recipientId === userId
+    );
+
+    // Get notifications
+    const notifications = await kv.getByPrefix(`notification:${userId}:`);
+    exportData.notifications = notifications;
+
+    return c.json({
+      success: true,
+      data: exportData,
+      message: "All dine data er eksportert i JSON-format. Du kan lagre dette lokalt.",
+    });
+  } catch (error) {
+    console.error("GDPR export error:", error);
+    return c.json({ error: String(error) }, 500);
+  }
+});
+
+// GDPR: Delete user account and all associated data
+app.delete("/make-server-8d200dba/gdpr/delete/:userId", async (c) => {
+  try {
+    const userId = c.req.param("userId");
+    const accessToken = c.req.header("Authorization")?.split(" ")[1];
+
+    // Verify user is deleting their own account
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL') || '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '',
+    );
+    const { data: { user }, error: authError } = await supabase.auth.getUser(accessToken);
+    if (!user || user.id !== userId) {
+      return c.json({ error: "Unauthorized" }, 401);
+    }
+
+    // Delete profile
+    await kv.del(`supplier-profile:${userId}`);
+    await kv.del(`customer-profile:${userId}`);
+    await kv.del(`admin-profile:${userId}`);
+
+    // Delete/anonymize jobs
+    const allJobs = await kv.getByPrefix("job:");
+    for (const job of allJobs.filter((j: any) => j.customerId === userId)) {
+      // Anonymize instead of delete to preserve platform integrity
+      job.customerId = "deleted-user";
+      job.customerName = "Slettet bruker";
+      await kv.set(`job:${job.id}`, job);
+    }
+
+    // Delete/anonymize offers
+    const allOffers = await kv.getByPrefix("offer:");
+    for (const offer of allOffers.filter((o: any) => o.supplierId === userId)) {
+      offer.supplierId = "deleted-user";
+      offer.supplierName = "Slettet leverandør";
+      await kv.set(`offer:${offer.id}`, offer);
+    }
+
+    // Anonymize reviews
+    const allReviews = await kv.getByPrefix("review:");
+    for (const review of allReviews.filter(
+      (r: any) => r.customerId === userId || r.supplierId === userId
+    )) {
+      if (review.customerId === userId) {
+        review.customerId = "deleted-user";
+        review.customerName = "Slettet bruker";
+      }
+      if (review.supplierId === userId) {
+        review.supplierId = "deleted-user";
+      }
+      await kv.set(`review:${review.id}`, review);
+    }
+
+    // Delete messages
+    const allMessages = await kv.getByPrefix("message:");
+    for (const msg of allMessages.filter(
+      (m: any) => m.senderId === userId || m.recipientId === userId
+    )) {
+      await kv.del(`message:${msg.id}`);
+    }
+
+    // Delete notifications
+    const notifications = await kv.getByPrefix(`notification:${userId}:`);
+    for (const notification of notifications) {
+      await kv.del(`notification:${userId}:${notification.id}`);
+    }
+
+    // Delete from Supabase Auth
+    const { error: deleteError } = await supabase.auth.admin.deleteUser(userId);
+    if (deleteError) {
+      console.error("Error deleting auth user:", deleteError);
+    }
+
+    return c.json({
+      success: true,
+      message: "Kontoen din og alle personopplysninger er slettet permanent. Noe innhold er anonymisert for å bevare plattformens integritet.",
+    });
+  } catch (error) {
+    console.error("GDPR delete error:", error);
+    return c.json({ error: String(error) }, 500);
+  }
+});
+
+// GDPR: Get user data summary (for account settings page)
+app.get("/make-server-8d200dba/gdpr/summary/:userId", async (c) => {
+  try {
+    const userId = c.req.param("userId");
+    const accessToken = c.req.header("Authorization")?.split(" ")[1];
+
+    // Verify user
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL') || '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '',
+    );
+    const { data: { user }, error: authError } = await supabase.auth.getUser(accessToken);
+    if (!user || user.id !== userId) {
+      return c.json({ error: "Unauthorized" }, 401);
+    }
+
+    // Count data
+    const profile = await kv.get(`supplier-profile:${userId}`) || 
+                    await kv.get(`customer-profile:${userId}`) || 
+                    await kv.get(`admin-profile:${userId}`);
+
+    const allJobs = await kv.getByPrefix("job:");
+    const jobCount = allJobs.filter((job: any) => job.customerId === userId).length;
+
+    const allOffers = await kv.getByPrefix("offer:");
+    const offerCount = allOffers.filter((offer: any) => offer.supplierId === userId).length;
+
+    const allReviews = await kv.getByPrefix("review:");
+    const reviewCount = allReviews.filter(
+      (review: any) => review.customerId === userId || review.supplierId === userId
+    ).length;
+
+    const allMessages = await kv.getByPrefix("message:");
+    const messageCount = allMessages.filter(
+      (msg: any) => msg.senderId === userId || msg.recipientId === userId
+    ).length;
+
+    const notifications = await kv.getByPrefix(`notification:${userId}:`);
+    const notificationCount = notifications.length;
+
+    return c.json({
+      success: true,
+      summary: {
+        profileExists: !!profile,
+        accountCreated: profile?.createdAt || user.created_at,
+        dataTypes: {
+          jobs: jobCount,
+          offers: offerCount,
+          reviews: reviewCount,
+          messages: messageCount,
+          notifications: notificationCount,
+        },
+        personalInfo: {
+          name: profile?.name || user.user_metadata?.name,
+          email: user.email,
+          role: profile?.role || user.user_metadata?.role,
+        }
+      }
+    });
+  } catch (error) {
+    console.error("GDPR summary error:", error);
+    return c.json({ error: String(error) }, 500);
+  }
+});
+
+// ==========================================
+// LIVE CHAT WITH AI
+// ==========================================
+
+// Send chat message and get AI response
+app.post("/make-server-8d200dba/chat/message", async (c) => {
+  try {
+    const { sessionId, message, userEmail, userName, messages } = await c.req.json();
+
+    if (!sessionId || !message) {
+      return c.json({ error: "Session ID og melding er påkrevd" }, 400);
+    }
+
+    // Get or create chat session
+    let chatSession = await kv.get(`chat-session:${sessionId}`);
+    if (!chatSession) {
+      chatSession = {
+        id: sessionId,
+        userEmail: userEmail || "anonymous",
+        userName: userName || "Gjest",
+        messages: [],
+        createdAt: new Date().toISOString(),
+        lastActivity: new Date().toISOString(),
+        status: "active", // active, resolved, escalated
+      };
+    }
+
+    // Add user message
+    const userMessage = {
+      role: "user",
+      content: message,
+      timestamp: new Date().toISOString(),
+    };
+    chatSession.messages.push(userMessage);
+
+    // Generate AI response
+    const aiReply = await generateChatResponse(message, messages || chatSession.messages);
+
+    // Add AI response
+    const aiMessage = {
+      role: "assistant",
+      content: aiReply,
+      timestamp: new Date().toISOString(),
+    };
+    chatSession.messages.push(aiMessage);
+
+    // Update session
+    chatSession.lastActivity = new Date().toISOString();
+    await kv.set(`chat-session:${sessionId}`, chatSession);
+
+    // Check if message should be escalated to admin (contains keywords)
+    const escalationKeywords = ["urgent", "haster", "klage", "problem", "feil", "bug", "ikke fungerer"];
+    const shouldEscalate = escalationKeywords.some(keyword => message.toLowerCase().includes(keyword));
+
+    if (shouldEscalate && chatSession.status === "active") {
+      chatSession.status = "escalated";
+      await kv.set(`chat-session:${sessionId}`, chatSession);
+      
+      // Notify admin (create notification)
+      const adminNotificationId = `admin-chat-${Date.now()}`;
+      await kv.set(`admin-notification:${adminNotificationId}`, {
+        type: "chat_escalation",
+        sessionId,
+        userEmail: chatSession.userEmail,
+        userName: chatSession.userName,
+        message,
+        timestamp: new Date().toISOString(),
+      });
+    }
+
+    return c.json({
+      success: true,
+      reply: aiReply,
+      sessionId,
+    });
+  } catch (error) {
+    console.error("Chat message error:", error);
+    return c.json({ error: String(error) }, 500);
+  }
+});
+
+// Get chat history
+app.get("/make-server-8d200dba/chat/history/:sessionId", async (c) => {
+  try {
+    const sessionId = c.req.param("sessionId");
+    const chatSession = await kv.get(`chat-session:${sessionId}`);
+
+    if (!chatSession) {
+      return c.json({ messages: [] });
+    }
+
+    return c.json({
+      success: true,
+      messages: chatSession.messages || [],
+      status: chatSession.status,
+    });
+  } catch (error) {
+    console.error("Chat history error:", error);
+    return c.json({ error: String(error) }, 500);
+  }
+});
+
+// Admin: Get all active chat sessions
+app.get("/make-server-8d200dba/admin/chat/sessions", async (c) => {
+  try {
+    const allSessions = await kv.getByPrefix("chat-session:");
+    
+    // Sort by last activity (most recent first)
+    const sortedSessions = allSessions.sort((a: any, b: any) => {
+      return new Date(b.lastActivity).getTime() - new Date(a.lastActivity).getTime();
+    });
+
+    return c.json({
+      success: true,
+      sessions: sortedSessions,
+      total: sortedSessions.length,
+    });
+  } catch (error) {
+    console.error("Error fetching chat sessions:", error);
+    return c.json({ error: String(error) }, 500);
+  }
+});
+
+// Admin: Get escalated chats
+app.get("/make-server-8d200dba/admin/chat/escalated", async (c) => {
+  try {
+    const allSessions = await kv.getByPrefix("chat-session:");
+    const escalatedSessions = allSessions.filter((session: any) => session.status === "escalated");
+
+    return c.json({
+      success: true,
+      sessions: escalatedSessions,
+      total: escalatedSessions.length,
+    });
+  } catch (error) {
+    console.error("Error fetching escalated chats:", error);
+    return c.json({ error: String(error) }, 500);
+  }
+});
+
+// Admin: Send manual response
+app.post("/make-server-8d200dba/admin/chat/respond", async (c) => {
+  try {
+    const { sessionId, message, adminName } = await c.req.json();
+
+    if (!sessionId || !message) {
+      return c.json({ error: "Session ID og melding er påkrevd" }, 400);
+    }
+
+    const chatSession = await kv.get(`chat-session:${sessionId}`);
+    if (!chatSession) {
+      return c.json({ error: "Chat-sesjon ikke funnet" }, 404);
+    }
+
+    // Add admin message
+    const adminMessage = {
+      role: "assistant",
+      content: `[Kundeservice - ${adminName || "Admin"}]\n\n${message}`,
+      timestamp: new Date().toISOString(),
+      isHuman: true,
+    };
+    chatSession.messages.push(adminMessage);
+    chatSession.lastActivity = new Date().toISOString();
+    chatSession.status = "resolved";
+
+    await kv.set(`chat-session:${sessionId}`, chatSession);
+
+    return c.json({
+      success: true,
+      message: "Svar sendt til bruker",
+    });
+  } catch (error) {
+    console.error("Admin response error:", error);
+    return c.json({ error: String(error) }, 500);
+  }
+});
+
+// ==========================================
+// ADMIN: SUPPLIER APPROVAL SYSTEM
+// ==========================================
+
+// Get all supplier registrations
+app.get("/make-server-8d200dba/admin/supplier-registrations", async (c) => {
+  try {
+    // Get all pending supplier registrations
+    const pendingSuppliers = await kv.getByPrefix("pending-supplier:");
+    
+    // Sort by submission date (newest first)
+    const registrations = pendingSuppliers.sort((a: any, b: any) => {
+      return new Date(b.submittedAt).getTime() - new Date(a.submittedAt).getTime();
+    });
+
+    return c.json({ 
+      success: true, 
+      registrations,
+      count: registrations.length 
+    });
+  } catch (error) {
+    console.error("Error fetching supplier registrations:", error);
+    return c.json({ error: String(error) }, 500);
+  }
+});
+
+// Approve supplier registration
+app.post("/make-server-8d200dba/admin/approve-supplier", async (c) => {
+  try {
+    const { email } = await c.req.json();
+    
+    if (!email) {
+      return c.json({ error: "E-post er påkrevd" }, 400);
+    }
+
+    // Get pending registration
+    const registration = await kv.get(`pending-supplier:${email.toLowerCase()}`);
+    
+    if (!registration) {
+      return c.json({ error: "Fant ikke registrering" }, 404);
+    }
+
+    if (registration.status !== "pending") {
+      return c.json({ error: "Registrering er allerede behandlet" }, 400);
+    }
+
+    // Create Supabase user
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL') || '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '',
+    );
+
+    let userId: string;
+
+    // Try to create user, or get existing user if already exists
+    const { data: userData, error: createError } = await supabase.auth.admin.createUser({
+      email: registration.email,
+      password: registration.password,
+      user_metadata: { 
+        name: registration.name,
+        role: "supplier",
+        company: registration.company,
+      },
+      email_confirm: true, // Auto-confirm since email server isn't configured
+    });
+
+    if (createError) {
+      // Check if user already exists
+      if (createError.message.includes("already been registered")) {
+        console.log("User already exists, fetching existing user...");
+        
+        // Get existing user by email
+        const { data: existingUsers, error: listError } = await supabase.auth.admin.listUsers();
+        
+        if (listError) {
+          console.error("Error listing users:", listError);
+          return c.json({ error: `Kunne ikke hente bruker: ${listError.message}` }, 500);
+        }
+
+        const existingUser = existingUsers.users.find(u => u.email === registration.email);
+        
+        if (!existingUser) {
+          return c.json({ error: "Bruker eksisterer, men kunne ikke finnes" }, 500);
+        }
+
+        userId = existingUser.id;
+        
+        // Update user metadata to ensure role is set
+        await supabase.auth.admin.updateUserById(userId, {
+          user_metadata: {
+            name: registration.name,
+            role: "supplier",
+            company: registration.company,
+          }
+        });
+        
+        console.log("Using existing user:", userId);
+      } else {
+        console.error("Error creating user:", createError);
+        return c.json({ error: `Kunne ikke opprette bruker: ${createError.message}` }, 500);
+      }
+    } else {
+      userId = userData.user.id;
+      console.log("Created new user:", userId);
+    }
+
+    // Create supplier profile
+    const supplierProfile = {
+      id: userId,
+      email: registration.email,
+      name: registration.name,
+      company: registration.company,
+      phone: registration.phone || "",
+      orgNumber: registration.orgNumber || "",
+      categories: registration.category ? [registration.category] : [],
+      certifications: registration.certifications || [],
+      verified: true,
+      memberSince: new Date().getFullYear().toString(),
+      completedJobs: 0,
+      rating: 0,
+      reviewCount: 0,
+      responseTime: "< 24 timer",
+      responseRate: 0,
+      bio: "",
+      location: "Norge",
+      insurance: false,
+      createdAt: new Date().toISOString(),
+    };
+
+    await kv.set(`supplier-profile:${userId}`, supplierProfile);
+
+    // Update registration status
+    registration.status = "approved";
+    registration.approvedAt = new Date().toISOString();
+    registration.userId = userId;
+    await kv.set(`pending-supplier:${email.toLowerCase()}`, registration);
+
+    // Send approval email
+    const approvalEmail = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        </head>
+        <body style="margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #F8FAFC;">
+          <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color: #F8FAFC; padding: 40px 0;">
+            <tr>
+              <td align="center">
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="600" style="background-color: #FFFFFF; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);">
+                  
+                  <!-- Header -->
+                  <tr>
+                    <td style="background: linear-gradient(135deg, #17384E 0%, #E07B3E 100%); padding: 48px 40px; text-align: center;">
+                      <h1 style="margin: 0; color: #FFFFFF; font-size: 32px; font-weight: 700; letter-spacing: -0.5px;">🎉 Velkommen til Håndtverkeren!</h1>
+                      <p style="margin: 12px 0 0 0; color: #E5E7EB; font-size: 16px;">Din søknad er godkjent</p>
+                    </td>
+                  </tr>
+
+                  <!-- Body -->
+                  <tr>
+                    <td style="padding: 48px 40px;">
+                      <p style="margin: 0 0 24px 0; color: #111827; font-size: 16px; line-height: 1.6;">
+                        Hei <strong>${registration.name}</strong>,
+                      </p>
+                      
+                      <p style="margin: 0 0 24px 0; color: #111827; font-size: 16px; line-height: 1.6;">
+                        Gratulerer! Du er nå godkjent som testpilot på Håndtverkeren-plattformen! 🚀
+                      </p>
+
+                      <p style="margin: 0 0 24px 0; color: #111827; font-size: 16px; line-height: 1.6;">
+                        Du kan nå logge inn og begynne å motta kundeforespørsler. Som testpilot får du:
+                      </p>
+
+                      <ul style="margin: 0 0 24px 0; padding-left: 24px; color: #111827; font-size: 16px; line-height: 1.8;">
+                        <li>Gratis tilgang til plattformen i testperioden</li>
+                        <li>Ubegrenset antall kundeforespørsler</li>
+                        <li>Profesjonell tilbudskalkulator</li>
+                        <li>Komplett leverandør-dashboard</li>
+                        <li>Direkte kommunikasjon med kunder</li>
+                      </ul>
+
+                      <!-- CTA Button -->
+                      <table role="presentation" cellspacing="0" cellpadding="0" border="0" style="margin: 32px 0;">
+                        <tr>
+                          <td style="border-radius: 8px; background: linear-gradient(135deg, #17384E 0%, #E07B3E 100%);">
+                            <a href="https://handtverkeren.no/leverandor-logg-inn" style="display: inline-block; padding: 16px 32px; color: #FFFFFF; text-decoration: none; font-weight: 600; font-size: 16px;">
+                              Logg inn nå →
+                            </a>
+                          </td>
+                        </tr>
+                      </table>
+
+                      <div style="background-color: #F9FAFB; border-radius: 8px; padding: 24px; margin: 24px 0;">
+                        <p style="margin: 0 0 12px 0; color: #6B7280; font-size: 13px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px;">
+                          Dine innloggingsdetaljer:
+                        </p>
+                        <p style="margin: 0; color: #111827; font-size: 14px;">
+                          <strong>E-post:</strong> ${registration.email}
+                        </p>
+                        <p style="margin: 8px 0 0 0; color: #6B7280; font-size: 13px;">
+                          Bruk passordet du oppga ved registrering
+                        </p>
+                      </div>
+
+                      <p style="margin: 24px 0 0 0; color: #6B7280; font-size: 14px; line-height: 1.6;">
+                        Hvis du har spørsmål, ta kontakt med oss på <a href="mailto:kundeservice@handtverkeren.no" style="color: #E07B3E; text-decoration: none;">kundeservice@handtverkeren.no</a>
+                      </p>
+                    </td>
+                  </tr>
+
+                  <!-- Footer -->
+                  <tr>
+                    <td style="background-color: #F9FAFB; padding: 24px 40px; border-top: 1px solid #E5E7EB;">
+                      <p style="margin: 0; color: #6B7280; font-size: 12px; text-align: center; line-height: 1.5;">
+                        © ${new Date().getFullYear()} Håndtverkeren. Alle rettigheter reservert.<br>
+                        <a href="https://handtverkeren.no/personvern" style="color: #E07B3E; text-decoration: none;">Personvernerklæring</a> • 
+                        <a href="https://handtverkeren.no/vilkar" style="color: #E07B3E; text-decoration: none;">Vilkår og betingelser</a>
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </body>
+      </html>
+    `;
+
+    try {
+      const resendApiKey = Deno.env.get("RESEND_API_KEY");
+      if (!resendApiKey) {
+        console.error("RESEND_API_KEY not configured");
+      } else {
+        const emailResponse = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${resendApiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            from: "Håndtverkeren <noreply@mail.handtverkeren.no>",
+            to: [registration.email],
+            subject: "Velkommen til Håndtverkeren - Du er godkjent! 🎉",
+            html: approvalEmail,
+          }),
+        });
+
+        if (!emailResponse.ok) {
+          const emailError = await emailResponse.text();
+          console.error("Failed to send approval email:", emailError);
+        } else {
+          console.log("Approval email sent successfully to:", registration.email);
+        }
+      }
+    } catch (emailError) {
+      console.error("Error sending approval email:", emailError);
+      // Don't fail the whole request if email fails
+    }
+
+    return c.json({ 
+      success: true,
+      message: "Leverandør godkjent og bruker opprettet",
+      userId: userId
+    });
+  } catch (error) {
+    console.error("Error approving supplier:", error);
+    return c.json({ error: String(error) }, 500);
+  }
+});
+
+// Reject supplier registration
+app.post("/make-server-8d200dba/admin/reject-supplier", async (c) => {
+  try {
+    const { email, reason } = await c.req.json();
+    
+    if (!email || !reason) {
+      return c.json({ error: "E-post og begrunnelse er påkrevd" }, 400);
+    }
+
+    // Get pending registration
+    const registration = await kv.get(`pending-supplier:${email.toLowerCase()}`);
+    
+    if (!registration) {
+      return c.json({ error: "Fant ikke registrering" }, 404);
+    }
+
+    if (registration.status !== "pending") {
+      return c.json({ error: "Registrering er allerede behandlet" }, 400);
+    }
+
+    // Update registration status
+    registration.status = "rejected";
+    registration.rejectedAt = new Date().toISOString();
+    registration.rejectionReason = reason;
+    await kv.set(`pending-supplier:${email.toLowerCase()}`, registration);
+
+    // Send rejection email
+    const rejectionEmail = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        </head>
+        <body style="margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #F8FAFC;">
+          <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color: #F8FAFC; padding: 40px 0;">
+            <tr>
+              <td align="center">
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="600" style="background-color: #FFFFFF; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);">
+                  
+                  <!-- Header -->
+                  <tr>
+                    <td style="background: linear-gradient(135deg, #17384E 0%, #E07B3E 100%); padding: 48px 40px; text-align: center;">
+                      <h1 style="margin: 0; color: #FFFFFF; font-size: 28px; font-weight: 700; letter-spacing: -0.5px;">Angående din søknad</h1>
+                      <p style="margin: 12px 0 0 0; color: #E5E7EB; font-size: 16px;">Håndtverkeren testpilot-program</p>
+                    </td>
+                  </tr>
+
+                  <!-- Body -->
+                  <tr>
+                    <td style="padding: 48px 40px;">
+                      <p style="margin: 0 0 24px 0; color: #111827; font-size: 16px; line-height: 1.6;">
+                        Hei <strong>${registration.name}</strong>,
+                      </p>
+                      
+                      <p style="margin: 0 0 24px 0; color: #111827; font-size: 16px; line-height: 1.6;">
+                        Takk for din interesse i Håndtverkeren testpilot-programmet.
+                      </p>
+
+                      <p style="margin: 0 0 24px 0; color: #111827; font-size: 16px; line-height: 1.6;">
+                        Dessverre kan vi ikke godkjenne din søknad på dette tidspunktet.
+                      </p>
+
+                      <div style="background-color: #FEF2F2; border-left: 4px solid #EF4444; border-radius: 8px; padding: 16px; margin: 24px 0;">
+                        <p style="margin: 0; color: #991B1B; font-size: 14px; font-weight: 600;">
+                          Begrunnelse:
+                        </p>
+                        <p style="margin: 8px 0 0 0; color: #7F1D1D; font-size: 14px; line-height: 1.6;">
+                          ${reason}
+                        </p>
+                      </div>
+
+                      <p style="margin: 24px 0 0 0; color: #6B7280; font-size: 14px; line-height: 1.6;">
+                        Hvis du har spørsmål eller ønsker mer informasjon, kan du kontakte oss på <a href="mailto:kundeservice@handtverkeren.no" style="color: #E07B3E; text-decoration: none;">kundeservice@handtverkeren.no</a>
+                      </p>
+                    </td>
+                  </tr>
+
+                  <!-- Footer -->
+                  <tr>
+                    <td style="background-color: #F9FAFB; padding: 24px 40px; border-top: 1px solid #E5E7EB;">
+                      <p style="margin: 0; color: #6B7280; font-size: 12px; text-align: center; line-height: 1.5;">
+                        © ${new Date().getFullYear()} Håndtverkeren. Alle rettigheter reservert.<br>
+                        <a href="https://handtverkeren.no/personvern" style="color: #E07B3E; text-decoration: none;">Personvernerklæring</a> • 
+                        <a href="https://handtverkeren.no/vilkar" style="color: #E07B3E; text-decoration: none;">Vilkår og betingelser</a>
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </body>
+      </html>
+    `;
+
+    try {
+      const resendApiKey = Deno.env.get("RESEND_API_KEY");
+      if (!resendApiKey) {
+        console.error("RESEND_API_KEY not configured");
+      } else {
+        const emailResponse = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${resendApiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            from: "Håndtverkeren <noreply@mail.handtverkeren.no>",
+            to: [registration.email],
+            subject: "Angående din søknad til Håndtverkeren",
+            html: rejectionEmail,
+          }),
+        });
+
+        if (!emailResponse.ok) {
+          const emailError = await emailResponse.text();
+          console.error("Failed to send rejection email:", emailError);
+        } else {
+          console.log("Rejection email sent successfully to:", registration.email);
+        }
+      }
+    } catch (emailError) {
+      console.error("Error sending rejection email:", emailError);
+      // Don't fail the whole request if email fails
+    }
+
+    return c.json({ 
+      success: true,
+      message: "Leverandør avslått og melding sendt"
+    });
+  } catch (error) {
+    console.error("Error rejecting supplier:", error);
+    return c.json({ error: String(error) }, 500);
+  }
+});
+
+// Remove/deactivate supplier
+app.post("/make-server-8d200dba/admin/remove-supplier", async (c) => {
+  try {
+    const { email, reason } = await c.req.json();
+    
+    if (!email) {
+      return c.json({ error: "E-post er påkrevd" }, 400);
+    }
+
+    // Get registration (might be approved or pending)
+    const registration = await kv.get(`pending-supplier:${email.toLowerCase()}`);
+    
+    if (!registration) {
+      return c.json({ error: "Fant ikke leverandør" }, 404);
+    }
+
+    // Create Supabase client
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL') || '',
+      Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') || '',
+    );
+
+    // Delete supplier profile if they have one
+    if (registration.userId) {
+      await kv.del(`supplier-profile:${registration.userId}`);
+      
+      // Delete Supabase auth user
+      try {
+        await supabase.auth.admin.deleteUser(registration.userId);
+        console.log(`Deleted user account: ${registration.userId}`);
+      } catch (authError) {
+        console.error("Error deleting auth user:", authError);
+        // Continue even if auth deletion fails
+      }
+    }
+
+    // Delete the registration record
+    await kv.del(`pending-supplier:${email.toLowerCase()}`);
+
+    // Send removal notification email
+    const removalEmail = `
+      <!DOCTYPE html>
+      <html>
+        <head>
+          <meta charset="utf-8">
+          <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        </head>
+        <body style="margin: 0; padding: 0; font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background-color: #F8FAFC;">
+          <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%" style="background-color: #F8FAFC; padding: 40px 0;">
+            <tr>
+              <td align="center">
+                <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="600" style="background-color: #FFFFFF; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);">
+                  
+                  <!-- Header -->
+                  <tr>
+                    <td style="background: linear-gradient(135deg, #7C3AED 0%, #DC2626 100%); padding: 48px 40px; text-align: center;">
+                      <h1 style="margin: 0; color: #FFFFFF; font-size: 32px; font-weight: 700; letter-spacing: -0.5px;">Konto fjernet</h1>
+                      <p style="margin: 12px 0 0 0; color: #E5E7EB; font-size: 16px;">Håndtverkeren</p>
+                    </td>
+                  </tr>
+
+                  <!-- Body -->
+                  <tr>
+                    <td style="padding: 48px 40px;">
+                      <p style="margin: 0 0 24px 0; color: #111827; font-size: 16px; line-height: 1.6;">
+                        Hei <strong>${registration.name}</strong>,
+                      </p>
+                      
+                      <p style="margin: 0 0 24px 0; color: #111827; font-size: 16px; line-height: 1.6;">
+                        Din leverandør-konto på Håndtverkeren-plattformen har blitt fjernet av administratoren.
+                      </p>
+
+                      ${reason ? `
+                      <div style="background-color: #FEF2F2; border-left: 4px solid #DC2626; padding: 16px 20px; margin: 24px 0; border-radius: 4px;">
+                        <p style="margin: 0; color: #991B1B; font-size: 14px; line-height: 1.6;">
+                          <strong>Begrunnelse:</strong><br>
+                          ${reason}
+                        </p>
+                      </div>
+                      ` : ''}
+
+                      <p style="margin: 0 0 24px 0; color: #111827; font-size: 16px; line-height: 1.6;">
+                        Dette innebærer at:
+                      </p>
+
+                      <ul style="margin: 0 0 24px 0; padding-left: 24px; color: #111827; font-size: 16px; line-height: 1.8;">
+                        <li>Du kan ikke lenger logge inn på plattformen</li>
+                        <li>Din leverandørprofil er deaktivert</li>
+                        <li>Du vil ikke motta flere kundeforespørsler</li>
+                        <li>Alle data knyttet til din konto er slettet</li>
+                      </ul>
+
+                      <p style="margin: 0 0 24px 0; color: #111827; font-size: 16px; line-height: 1.6;">
+                        Hvis du mener dette er en feil eller har spørsmål, ta kontakt med oss på <a href="mailto:kundeservice@handtverkeren.no" style="color: #E07B3E; text-decoration: none;">kundeservice@handtverkeren.no</a>.
+                      </p>
+
+                      <p style="margin: 0; color: #111827; font-size: 16px; line-height: 1.6;">
+                        Med vennlig hilsen,<br>
+                        <strong>Teamet hos Håndtverkeren</strong>
+                      </p>
+                    </td>
+                  </tr>
+
+                  <!-- Footer -->
+                  <tr>
+                    <td style="background-color: #F9FAFB; padding: 24px 40px; border-top: 1px solid #E5E7EB;">
+                      <p style="margin: 0; color: #6B7280; font-size: 12px; text-align: center; line-height: 1.5;">
+                        © ${new Date().getFullYear()} Håndtverkeren. Alle rettigheter reservert.<br>
+                        <a href="https://handtverkeren.no/personvern" style="color: #E07B3E; text-decoration: none;">Personvernerklæring</a> • 
+                        <a href="https://handtverkeren.no/vilkar" style="color: #E07B3E; text-decoration: none;">Vilkår og betingelser</a>
+                      </p>
+                    </td>
+                  </tr>
+                </table>
+              </td>
+            </tr>
+          </table>
+        </body>
+      </html>
+    `;
+
+    try {
+      const resendApiKey = Deno.env.get("RESEND_API_KEY");
+      if (!resendApiKey) {
+        console.error("RESEND_API_KEY not configured");
+      } else {
+        const emailResponse = await fetch("https://api.resend.com/emails", {
+          method: "POST",
+          headers: {
+            "Authorization": `Bearer ${resendApiKey}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            from: "Håndtverkeren <noreply@mail.handtverkeren.no>",
+            to: [registration.email],
+            subject: "Din konto er fjernet - Håndtverkeren",
+            html: removalEmail,
+          }),
+        });
+
+        if (!emailResponse.ok) {
+          const emailError = await emailResponse.text();
+          console.error("Failed to send removal email:", emailError);
+        } else {
+          console.log("Removal email sent successfully to:", registration.email);
+        }
+      }
+    } catch (emailError) {
+      console.error("Error sending removal email:", emailError);
+      // Don't fail the whole request if email fails
+    }
+
+    return c.json({ 
+      success: true,
+      message: "Leverandør fjernet og varsling sendt"
+    });
+  } catch (error) {
+    console.error("Error removing supplier:", error);
     return c.json({ error: String(error) }, 500);
   }
 });

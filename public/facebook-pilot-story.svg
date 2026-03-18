@@ -1,0 +1,104 @@
+<svg width="1080" height="1920" viewBox="0 0 1080 1920" xmlns="http://www.w3.org/2000/svg">
+  <!-- Background gradient -->
+  <defs>
+    <linearGradient id="bgStory" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" style="stop-color:#17384E;stop-opacity:1" />
+      <stop offset="50%" style="stop-color:#1f4a63;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#17384E;stop-opacity:1" />
+    </linearGradient>
+    <linearGradient id="orangeStory" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" style="stop-color:#E07B3E;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#f28d55;stop-opacity:1" />
+    </linearGradient>
+    <radialGradient id="spotlight" cx="50%" cy="30%">
+      <stop offset="0%" style="stop-color:#E07B3E;stop-opacity:0.2" />
+      <stop offset="100%" style="stop-color:#17384E;stop-opacity:0" />
+    </radialGradient>
+  </defs>
+  
+  <!-- Background -->
+  <rect width="1080" height="1920" fill="url(#bgStory)"/>
+  <circle cx="540" cy="500" r="600" fill="url(#spotlight)"/>
+  
+  <!-- Decorative elements -->
+  <circle cx="900" cy="300" r="120" fill="#E07B3E" opacity="0.08"/>
+  <circle cx="180" cy="1600" r="150" fill="#E07B3E" opacity="0.08"/>
+  <circle cx="950" cy="1400" r="100" fill="#E07B3E" opacity="0.12"/>
+  
+  <!-- Top badge -->
+  <rect x="290" y="200" width="500" height="80" rx="40" fill="url(#orangeStory)"/>
+  <text x="540" y="250" font-family="Inter, system-ui, sans-serif" font-size="40" font-weight="700" fill="#FFFFFF" text-anchor="middle" alignment-baseline="central">
+    TESTPILOT 2026
+  </text>
+  
+  <!-- Emoji/Icon -->
+  <text x="540" y="480" font-family="Inter, system-ui, sans-serif" font-size="180" text-anchor="middle">
+    🚀
+  </text>
+  
+  <!-- Main headline -->
+  <text x="540" y="680" font-family="Inter, system-ui, sans-serif" font-size="90" font-weight="800" fill="#FFFFFF" text-anchor="middle">
+    BLI MED
+  </text>
+  <text x="540" y="790" font-family="Inter, system-ui, sans-serif" font-size="90" font-weight="800" fill="#E07B3E" text-anchor="middle">
+    I PILOT-
+  </text>
+  <text x="540" y="900" font-family="Inter, system-ui, sans-serif" font-size="90" font-weight="800" fill="#E07B3E" text-anchor="middle">
+    PROGRAMMET
+  </text>
+  
+  <!-- Divider line -->
+  <rect x="340" y="950" width="400" height="4" fill="#E07B3E" opacity="0.5"/>
+  
+  <!-- Subheadline -->
+  <text x="540" y="1030" font-family="Inter, system-ui, sans-serif" font-size="32" font-weight="400" fill="#FFFFFF" text-anchor="middle" opacity="0.9">
+    Vi søker 50 håndverkere
+  </text>
+  <text x="540" y="1075" font-family="Inter, system-ui, sans-serif" font-size="32" font-weight="400" fill="#FFFFFF" text-anchor="middle" opacity="0.9">
+    som vil forme fremtidens
+  </text>
+  <text x="540" y="1120" font-family="Inter, system-ui, sans-serif" font-size="32" font-weight="400" fill="#FFFFFF" text-anchor="middle" opacity="0.9">
+    håndverkerplattform
+  </text>
+  
+  <!-- Benefits -->
+  <g transform="translate(0, 1200)">
+    <!-- Benefit 1 -->
+    <text x="540" y="0" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="600" fill="#E07B3E" text-anchor="middle">
+      ✓ GRATIS i pilotperioden
+    </text>
+    
+    <!-- Benefit 2 -->
+    <text x="540" y="70" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="600" fill="#E07B3E" text-anchor="middle">
+      ✓ Ubegrenset kunder
+    </text>
+    
+    <!-- Benefit 3 -->
+    <text x="540" y="140" font-family="Inter, system-ui, sans-serif" font-size="38" font-weight="600" fill="#E07B3E" text-anchor="middle">
+      ✓ Early access
+    </text>
+  </g>
+  
+  <!-- Urgency badge -->
+  <rect x="190" y="1470" width="700" height="100" rx="20" fill="#E07B3E" opacity="0.15"/>
+  <text x="540" y="1510" font-family="Inter, system-ui, sans-serif" font-size="28" font-weight="700" fill="#E07B3E" text-anchor="middle">
+    ⚡ KUN 50 PLASSER
+  </text>
+  <text x="540" y="1550" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="500" fill="#FFFFFF" text-anchor="middle" opacity="0.8">
+    TILGJENGELIG
+  </text>
+  
+  <!-- CTA Button -->
+  <rect x="190" y="1630" width="700" height="100" rx="50" fill="url(#orangeStory)"/>
+  <text x="540" y="1690" font-family="Inter, system-ui, sans-serif" font-size="44" font-weight="700" fill="#FFFFFF" text-anchor="middle" alignment-baseline="central">
+    MELD DEG PÅ →
+  </text>
+  
+  <!-- Footer -->
+  <text x="540" y="1820" font-family="Inter, system-ui, sans-serif" font-size="24" font-weight="600" fill="#FFFFFF" text-anchor="middle" opacity="0.8" letter-spacing="3">
+    HÅNDTVERKEREN.NO
+  </text>
+  <text x="540" y="1860" font-family="Inter, system-ui, sans-serif" font-size="20" font-weight="400" fill="#FFFFFF" text-anchor="middle" opacity="0.6">
+    Norges nye håndverkerplattform
+  </text>
+</svg>

@@ -2,824 +2,288 @@ import { useState } from "react";
 import { Header } from "../components/Header";
 import { useNavigate } from "react-router";
 import { projectId, publicAnonKey } from "/utils/supabase/info";
+import { 
+  CheckCircle, 
+  Mail, 
+  MessageSquare, 
+  Database, 
+  Bell, 
+  Users, 
+  FileText,
+  Settings,
+  TrendingUp,
+  Shield
+} from "lucide-react";
 
 export function AdminPanel() {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [message, setMessage] = useState<{ type: "success" | "error"; text: string } | null>(null);
-  const [products, setProducts] = useState<any[]>([]);
-  const userId = "customer-001"; // For demo notifications
-
-  const initializeProducts = async () => {
-    setLoading(true);
-    setMessage(null);
-
-    try {
-      const response = await fetch(
-        `https://${projectId}.supabase.co/functions/v1/make-server-8d200dba/products/init`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${publicAnonKey}`,
-          },
-        }
-      );
-
-      if (!response.ok) {
-        const error = await response.json();
-        throw new Error(error.error || "Kunne ikke initialisere produkter");
-      }
-
-      const data = await response.json();
-      setMessage({
-        type: "success",
-        text: `Produktdatabase initialisert med ${data.count} produkter!`,
-      });
-      
-      // Fetch products to verify
-      await fetchProducts();
-    } catch (error) {
-      console.error("Error initializing products:", error);
-      setMessage({
-        type: "error",
-        text: error instanceof Error ? error.message : "Ukjent feil",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const fetchProducts = async () => {
-    setLoading(true);
-    try {
-      const response = await fetch(
-        `https://${projectId}.supabase.co/functions/v1/make-server-8d200dba/products`,
-        {
-          headers: {
-            Authorization: `Bearer ${publicAnonKey}`,
-          },
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Kunne ikke hente produkter");
-      }
-
-      const data = await response.json();
-      setProducts(data.products || []);
-      
-      if (data.products && data.products.length > 0) {
-        setMessage({
-          type: "success",
-          text: `Fant ${data.products.length} produkter i databasen`,
-        });
-      } else {
-        setMessage({
-          type: "error",
-          text: "Ingen produkter funnet. Trykk 'Initialiser produktdatabase' først.",
-        });
-      }
-    } catch (error) {
-      console.error("Error fetching products:", error);
-      setMessage({
-        type: "error",
-        text: error instanceof Error ? error.message : "Kunne ikke hente produkter",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const createDemoNotification = async (type: string) => {
-    setLoading(true);
-    try {
-      const notifications: Record<string, any> = {
-        new_offer: {
-          userId,
-          type: "new_offer",
-          title: "Nytt tilbud mottatt! 🎉",
-          message: "Ole Hansen Tømrer har sendt deg et tilbud på 12 000 kr for 'Bytte dørhengsler'",
-          link: "/forespørsel/1",
-        },
-        offer_accepted: {
-          userId,
-          type: "offer_accepted",
-          title: "Tilbudet ditt ble godkjent! ✅",
-          message: "Kunde har godkjent ditt tilbud på 15 000 kr. Start arbeidet så snart som mulig.",
-          link: "/mine-tilbud",
-        },
-        new_message: {
-          userId,
-          type: "new_message",
-          title: "Ny melding fra kunde 💬",
-          message: "Kari Johansen har sendt deg en melding angående 'Reparere lekkasje'",
-          link: "/meldinger",
-        },
-        payment: {
-          userId,
-          type: "payment",
-          title: "Betaling mottatt 💰",
-          message: "20 500 kr er frigjort til din konto for fullført arbeid.",
-          link: "/mine-tilbud",
-        },
-      };
-
-      const notification = notifications[type];
-      
-      if (!notification) {
-        throw new Error("Ukjent notifikasjonstype");
-      }
-
-      const response = await fetch(
-        `https://${projectId}.supabase.co/functions/v1/make-server-8d200dba/notifications`,
-        {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            Authorization: `Bearer ${publicAnonKey}`,
-          },
-          body: JSON.stringify(notification),
-        }
-      );
-
-      if (!response.ok) {
-        throw new Error("Kunne ikke opprette notifikasjon");
-      }
-
-      setMessage({
-        type: "success",
-        text: `Demo-notifikasjon opprettet: "${notification.title}"`,
-      });
-    } catch (error) {
-      console.error("Error creating notification:", error);
-      setMessage({
-        type: "error",
-        text: error instanceof Error ? error.message : "Kunne ikke opprette notifikasjon",
-      });
-    } finally {
-      setLoading(false);
-    }
-  };
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC]">
-      <Header variant="simple" title="Admin Panel" onBack={() => navigate("/")} />
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-blue-50 to-gray-50">
+      <Header variant="simple" title="Admin Dashboard" onBack={() => navigate("/")} />
 
-      <div className="max-w-4xl mx-auto px-4 py-8">
-        <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-          <h2 className="text-xl font-bold text-[#111827] mb-4">Produktdatabase administrasjon</h2>
-          
-          {message && (
-            <div
-              className={`mb-4 p-4 rounded-lg ${
-                message.type === "success"
-                  ? "bg-green-50 text-green-800 border border-green-200"
-                  : "bg-red-50 text-red-800 border border-red-200"
-              }`}
-            >
-              {message.text}
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+        {/* Welcome Section */}
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900 mb-2">
+            Velkommen til Admin Dashboard
+          </h1>
+          <p className="text-gray-600">
+            Administrer plattformen, brukere og innhold fra ett sentralt sted
+          </p>
+        </div>
+
+        {/* Quick Stats */}
+        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600">Totalt antall brukere</p>
+                <p className="text-2xl font-bold text-gray-900 mt-1">248</p>
+              </div>
+              <div className="p-3 bg-blue-50 rounded-lg">
+                <Users className="w-6 h-6 text-blue-600" />
+              </div>
             </div>
-          )}
+            <div className="mt-4 flex items-center text-sm">
+              <TrendingUp className="w-4 h-4 text-green-500 mr-1" />
+              <span className="text-green-600 font-medium">+12%</span>
+              <span className="text-gray-500 ml-1">denne måneden</span>
+            </div>
+          </div>
 
-          <div className="space-y-3">
-            <button
-              onClick={initializeProducts}
-              disabled={loading}
-              className="w-full h-12 bg-[#17384E] text-white rounded-lg font-semibold hover:bg-[#1a4459] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {loading ? "Initialiserer..." : "Initialiser produktdatabase"}
-            </button>
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600">Aktive leverandører</p>
+                <p className="text-2xl font-bold text-gray-900 mt-1">47</p>
+              </div>
+              <div className="p-3 bg-emerald-50 rounded-lg">
+                <Shield className="w-6 h-6 text-emerald-600" />
+              </div>
+            </div>
+            <div className="mt-4 flex items-center text-sm">
+              <span className="text-gray-500">50 testpiloter tilgjengelig</span>
+            </div>
+          </div>
 
-            <button
-              onClick={fetchProducts}
-              disabled={loading}
-              className="w-full h-12 bg-[#E07B3E] text-white rounded-lg font-semibold hover:bg-[#d16f35] transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {loading ? "Henter..." : "Hent produkter (sjekk database)"}
-            </button>
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600">Ventende godkjenninger</p>
+                <p className="text-2xl font-bold text-gray-900 mt-1">3</p>
+              </div>
+              <div className="p-3 bg-orange-50 rounded-lg">
+                <CheckCircle className="w-6 h-6 text-orange-600" />
+              </div>
+            </div>
+            <div className="mt-4">
+              <button
+                onClick={() => navigate("/admin/leverandør-godkjenninger")}
+                className="text-sm text-orange-600 hover:text-orange-700 font-medium"
+              >
+                Se godkjenninger →
+              </button>
+            </div>
+          </div>
+
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6 hover:shadow-md transition-shadow">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm font-medium text-gray-600">Produkter i database</p>
+                <p className="text-2xl font-bold text-gray-900 mt-1">705</p>
+              </div>
+              <div className="p-3 bg-purple-50 rounded-lg">
+                <Database className="w-6 h-6 text-purple-600" />
+              </div>
+            </div>
+            <div className="mt-4 flex items-center text-sm">
+              <span className="text-gray-500">Alle kategorier</span>
+            </div>
           </div>
         </div>
 
-        {products.length > 0 && (
-          <div className="bg-white rounded-lg shadow-md p-6">
-            <h3 className="text-lg font-bold text-[#111827] mb-4">
-              Produkter i database ({products.length})
-            </h3>
-            
-            <div className="space-y-3">
-              {products.map((product) => (
-                <div
-                  key={product.id}
-                  className="border border-gray-200 rounded-lg p-4 flex items-start gap-4"
-                >
-                  <img
-                    src={product.image}
-                    alt={product.name}
-                    className="w-20 h-20 object-cover rounded"
-                  />
-                  <div className="flex-1">
-                    <h4 className="font-semibold text-[14px] text-[#111827]">
-                      {product.name}
-                    </h4>
-                    <p className="text-[12px] text-[#6B7280]">
-                      {product.brand} - {product.model}
-                    </p>
-                    <p className="text-[11px] text-[#9CA3AF] mt-1">
-                      Kategori: {product.category} / {product.subcategory}
-                    </p>
-                    <p className="text-[13px] font-semibold text-[#17384E] mt-1">
-                      {product.price.toLocaleString("no-NO")} kr
-                    </p>
-                  </div>
-                </div>
-              ))}
+        {/* Main Actions */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+          {/* Supplier Management */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <div className="bg-gradient-to-r from-green-500 to-emerald-500 px-6 py-4">
+              <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                <CheckCircle className="w-5 h-5" />
+                Leverandørstyring
+              </h3>
+            </div>
+            <div className="p-6 space-y-3">
+              <button
+                onClick={() => navigate("/admin/leverandør-godkjenninger")}
+                className="w-full text-left px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors border border-gray-200 flex items-center justify-between group"
+              >
+                <span className="font-medium text-gray-900">Godkjenn leverandører</span>
+                <span className="text-gray-400 group-hover:text-gray-600">→</span>
+              </button>
+              <button
+                onClick={() => navigate("/admin/invitasjoner")}
+                className="w-full text-left px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors border border-gray-200 flex items-center justify-between group"
+              >
+                <span className="font-medium text-gray-900">Send invitasjoner</span>
+                <span className="text-gray-400 group-hover:text-gray-600">→</span>
+              </button>
             </div>
           </div>
-        )}
 
-        <div className="mt-6 bg-blue-50 border border-blue-200 rounded-lg p-4">
-          <h3 className="font-semibold text-[14px] text-blue-900 mb-2">
-            ℹ️ Instruksjoner
+          {/* Communication */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <div className="bg-gradient-to-r from-blue-500 to-indigo-500 px-6 py-4">
+              <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                <MessageSquare className="w-5 h-5" />
+                Kommunikasjon
+              </h3>
+            </div>
+            <div className="p-6 space-y-3">
+              <button
+                onClick={() => navigate("/admin/e-post-editor")}
+                className="w-full text-left px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors border border-gray-200 flex items-center justify-between group"
+              >
+                <span className="font-medium text-gray-900">E-post maler</span>
+                <span className="text-gray-400 group-hover:text-gray-600">→</span>
+              </button>
+              <button
+                onClick={() => navigate("/admin-chat-panel")}
+                className="w-full text-left px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors border border-gray-200 flex items-center justify-between group"
+              >
+                <span className="font-medium text-gray-900">Kundeservice chat</span>
+                <span className="text-gray-400 group-hover:text-gray-600">→</span>
+              </button>
+              <button
+                onClick={() => navigate("/email-preview")}
+                className="w-full text-left px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors border border-gray-200 flex items-center justify-between group"
+              >
+                <span className="font-medium text-gray-900">Forhåndsvis e-poster</span>
+                <span className="text-gray-400 group-hover:text-gray-600">→</span>
+              </button>
+            </div>
+          </div>
+
+          {/* System Settings */}
+          <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+            <div className="bg-gradient-to-r from-purple-500 to-pink-500 px-6 py-4">
+              <h3 className="text-lg font-bold text-white flex items-center gap-2">
+                <Settings className="w-5 h-5" />
+                System & Innhold
+              </h3>
+            </div>
+            <div className="p-6 space-y-3">
+              <button
+                onClick={() => navigate("/facebook-annonsorer")}
+                className="w-full text-left px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors border border-gray-200 flex items-center justify-between group"
+              >
+                <span className="font-medium text-gray-900">Facebook markedsføring</span>
+                <span className="text-gray-400 group-hover:text-gray-600">→</span>
+              </button>
+              <button
+                onClick={() => navigate("/varslinger")}
+                className="w-full text-left px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors border border-gray-200 flex items-center justify-between group"
+              >
+                <span className="font-medium text-gray-900">Test notifikasjoner</span>
+                <span className="text-gray-400 group-hover:text-gray-600">→</span>
+              </button>
+              <button
+                onClick={() => navigate("/facebook-ressurser")}
+                className="w-full text-left px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors border border-gray-200 flex items-center justify-between group"
+              >
+                <span className="font-medium text-gray-900">Marketing assets</span>
+                <span className="text-gray-400 group-hover:text-gray-600">→</span>
+              </button>
+              <button
+                onClick={() => navigate("/logo-nedlasting")}
+                className="w-full text-left px-4 py-3 rounded-lg hover:bg-gray-50 transition-colors border border-gray-200 flex items-center justify-between group"
+              >
+                <span className="font-medium text-gray-900">Logo & branding</span>
+                <span className="text-gray-400 group-hover:text-gray-600">→</span>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Quick Access Tools */}
+        <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
+          <h3 className="text-lg font-bold text-gray-900 mb-4 flex items-center gap-2">
+            <FileText className="w-5 h-5 text-gray-600" />
+            Hurtigtilgang
           </h3>
-          <ol className="text-[13px] text-blue-800 space-y-1 list-decimal list-inside">
-            <li>Trykk "Initialiser produktdatabase" for å legge til 15+ produkter</li>
-            <li>Trykk "Hent produkter" for å verifisere at produktene er lagret</li>
-            <li>Gå til "Opprett forespørsel" og velg kategori (Varmepumpe, Elektrisk, etc.)</li>
-            <li>Produktsøk skal nå vises automatisk</li>
-          </ol>
-        </div>
-
-        {/* Notification Testing */}
-        <div className="mt-6 bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-xl font-bold text-[#111827] mb-4">🔔 Test notifikasjoner</h2>
-          
-          <p className="text-sm text-[#6B7280] mb-4">
-            Opprett demo-notifikasjoner for å teste notifikasjonssystemet. 
-            Notifikasjoner vises i bell-ikonet øverst til høyre.
-          </p>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <button
-              onClick={() => createDemoNotification("new_offer")}
-              disabled={loading}
-              className="h-12 bg-[#E07B3E] text-white rounded-lg font-semibold hover:bg-[#d16f35] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            >
-              📄 Nytt tilbud
-            </button>
-
-            <button
-              onClick={() => createDemoNotification("offer_accepted")}
-              disabled={loading}
-              className="h-12 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            >
-              ✅ Tilbud godkjent
-            </button>
-
-            <button
-              onClick={() => createDemoNotification("new_message")}
-              disabled={loading}
-              className="h-12 bg-blue-600 text-white rounded-lg font-semibold hover:bg-blue-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            >
-              💬 Ny melding
-            </button>
-
-            <button
-              onClick={() => createDemoNotification("payment")}
-              disabled={loading}
-              className="h-12 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            >
-              💰 Betaling
-            </button>
-          </div>
-
-          <div className="mt-4 flex items-center justify-between">
-            <button
-              onClick={() => navigate("/varslinger")}
-              className="text-sm text-[#E07B3E] hover:underline"
-            >
-              Se alle notifikasjoner →
-            </button>
-            <button
-              onClick={() => navigate("/varslinger/innstillinger")}
-              className="text-sm text-[#6B7280] hover:text-[#111827]"
-            >
-              ⚙️ Innstillinger
-            </button>
-          </div>
-        </div>
-
-        {/* Profile Testing */}
-        <div className="mt-6 bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-xl font-bold text-[#111827] mb-4">👤 Demo profiler & portefølje</h2>
-          
-          <p className="text-sm text-[#6B7280] mb-4">
-            Test profilsystemet med demo-data. Opprett en komplett leverandørprofil med portefølje og anmeldelser.
-          </p>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <button
-              onClick={async () => {
-                setLoading(true);
-                try {
-                  // Create demo supplier profile
-                  const profileData = {
-                    id: "supplier-001",
-                    name: "Ole Hansen",
-                    company: "Hansen Tømrer AS",
-                    bio: "Erfaren tømrer med over 15 års erfaring. Spesialiserer meg på terrasser, carporter og generelt tømrerarbeid. Alltid profesjonelt arbeid med fokus på kvalitet og kundetilfredshet.",
-                    location: "Oslo, Norge",
-                    categories: ["Tømrer", "Snekker", "Tak"],
-                    verified: true,
-                    memberSince: "2020",
-                    completedJobs: 127,
-                    rating: 4.9,
-                    reviewCount: 45,
-                    responseTime: "< 1 time",
-                    responseRate: 98,
-                    phone: "+47 123 45 678",
-                    email: "ole@hansen.no",
-                    website: "https://www.hansen.no",
-                    certifications: [
-                      "Fagbrev tømrer",
-                      "Kurs i energieffektivt bygg",
-                      "Fallsikring A og B"
-                    ],
-                    insurance: true,
-                  };
-
-                  const response = await fetch(
-                    `https://${projectId}.supabase.co/functions/v1/make-server-8d200dba/profiles/supplier/supplier-001`,
-                    {
-                      method: "PUT",
-                      headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${publicAnonKey}`,
-                      },
-                      body: JSON.stringify(profileData),
-                    }
-                  );
-
-                  if (response.ok) {
-                    setMessage({
-                      type: "success",
-                      text: "Demo-profil opprettet for supplier-001!",
-                    });
-                  }
-                } catch (error) {
-                  setMessage({
-                    type: "error",
-                    text: "Kunne ikke opprette demo-profil",
-                  });
-                } finally {
-                  setLoading(false);
-                }
-              }}
-              disabled={loading}
-              className="h-12 bg-[#17384E] text-white rounded-lg font-semibold hover:bg-[#1a4459] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            >
-              👤 Opprett demo-profil
-            </button>
-
-            <button
-              onClick={async () => {
-                setLoading(true);
-                try {
-                  // Add demo portfolio items
-                  const portfolioItems = [
-                    {
-                      supplierId: "supplier-001",
-                      title: "Ny terrasse i Oslo vest",
-                      description: "Bygget en stor terrasse i massiv furu med trapp og rekkverk. Inkludert drenering og fundamentarbeid.",
-                      category: "Tømrer",
-                      images: ["https://images.unsplash.com/photo-1600585154340-be6161a56a0c?w=600"],
-                      completedDate: "2024-08-15",
-                    },
-                    {
-                      supplierId: "supplier-001",
-                      title: "Carport i Bærum",
-                      description: "Oppført carport for 2 biler med oppbevaringsrom. Isolert tak og god finish.",
-                      category: "Tømrer",
-                      images: ["https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=600"],
-                      completedDate: "2024-07-20",
-                    },
-                    {
-                      supplierId: "supplier-001",
-                      title: "Takoppussing med nye takstein",
-                      description: "Komplett takoppussing inkludert undertak og montering av nye Icopal takstein.",
-                      category: "Tak",
-                      images: ["https://images.unsplash.com/photo-1541888946425-d81bb19240f5?w=600"],
-                      completedDate: "2024-06-10",
-                    },
-                  ];
-
-                  for (const item of portfolioItems) {
-                    await fetch(
-                      `https://${projectId}.supabase.co/functions/v1/make-server-8d200dba/portfolio`,
-                      {
-                        method: "POST",
-                        headers: {
-                          "Content-Type": "application/json",
-                          Authorization: `Bearer ${publicAnonKey}`,
-                        },
-                        body: JSON.stringify(item),
-                      }
-                    );
-                  }
-
-                  setMessage({
-                    type: "success",
-                    text: `${portfolioItems.length} porteføljeprosjekter lagt til!`,
-                  });
-                } catch (error) {
-                  setMessage({
-                    type: "error",
-                    text: "Kunne ikke legge til porteføljeprosjekter",
-                  });
-                } finally {
-                  setLoading(false);
-                }
-              }}
-              disabled={loading}
-              className="h-12 bg-[#E07B3E] text-white rounded-lg font-semibold hover:bg-[#d16f35] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            >
-              📸 Legg til portefølje
-            </button>
-
-            <button
-              onClick={async () => {
-                setLoading(true);
-                try {
-                  // Add demo reviews
-                  const reviews = [
-                    {
-                      supplierId: "supplier-001",
-                      customerId: "customer-001",
-                      customerName: "Kari Johansen",
-                      rating: 5,
-                      comment: "Fantastisk jobb! Ole var profesjonell, punktlig og leverte perfekt kvalitet. Terassen ble akkurat som vi ønsket. Anbefales på det sterkeste!",
-                      jobTitle: "Terrasse i Oslo vest",
-                    },
-                    {
-                      supplierId: "supplier-001",
-                      customerId: "customer-002",
-                      customerName: "Per Andersen",
-                      rating: 5,
-                      comment: "Veldig fornøyd med carport. Solid arbeid og god kommunikasjon hele veien. Takk for hjelpen!",
-                      jobTitle: "Carport",
-                    },
-                    {
-                      supplierId: "supplier-001",
-                      customerId: "customer-003",
-                      customerName: "Line Berg",
-                      rating: 4,
-                      comment: "Bra jobb med taket. Ett par mindre ting som måtte rettes, men alt ble ordnet kjapt. God håndverker.",
-                      jobTitle: "Takoppussing",
-                    },
-                  ];
-
-                  for (const review of reviews) {
-                    await fetch(
-                      `https://${projectId}.supabase.co/functions/v1/make-server-8d200dba/reviews`,
-                      {
-                        method: "POST",
-                        headers: {
-                          "Content-Type": "application/json",
-                          Authorization: `Bearer ${publicAnonKey}`,
-                        },
-                        body: JSON.stringify(review),
-                      }
-                    );
-                  }
-
-                  setMessage({
-                    type: "success",
-                    text: `${reviews.length} anmeldelser lagt til!`,
-                  });
-                } catch (error) {
-                  setMessage({
-                    type: "error",
-                    text: "Kunne ikke legge til anmeldelser",
-                  });
-                } finally {
-                  setLoading(false);
-                }
-              }}
-              disabled={loading}
-              className="h-12 bg-yellow-600 text-white rounded-lg font-semibold hover:bg-yellow-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            >
-              ⭐ Legg til anmeldelser
-            </button>
-
-            <button
-              onClick={() => navigate("/leverandør/supplier-001")}
-              className="h-12 border-2 border-[#17384E] text-[#17384E] rounded-lg font-semibold hover:bg-[#17384E] hover:text-white transition-colors flex items-center justify-center gap-2"
-            >
-              👀 Se demo-profil
-            </button>
-          </div>
-
-          <div className="mt-4 flex items-center justify-between">
-            <button
-              onClick={() => navigate("/rediger-profil")}
-              className="text-sm text-[#E07B3E] hover:underline"
-            >
-              Rediger profil →
-            </button>
-            <p className="text-xs text-[#6B7280]">
-              Profil-ID: supplier-001
-            </p>
-          </div>
-        </div>
-
-        {/* Customer Profile Testing */}
-        <div className="mt-6 bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-xl font-bold text-[#111827] mb-4">👥 Demo kundeprofil</h2>
-          
-          <p className="text-sm text-[#6B7280] mb-4">
-            Opprett en demo kundeprofil med forespørsler og anmeldelser.
-          </p>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <button
-              onClick={async () => {
-                setLoading(true);
-                try {
-                  // Create demo customer profile
-                  const profileData = {
-                    id: "customer-001",
-                    name: "Kari Johansen",
-                    bio: "Liker å holde hjemmet i god stand og setter pris på profesjonelle håndverkere som leverer kvalitetsarbeid.",
-                    location: "Oslo, Norge",
-                    email: "kari@example.com",
-                    phone: "+47 987 65 432",
-                    avatar: "https://images.unsplash.com/photo-1494790108377-be9c29b29330?w=200",
-                    memberSince: "2024",
-                    emailVerified: true,
-                    phoneVerified: true,
-                    totalRequests: 5,
-                    activeRequests: 2,
-                    completedRequests: 3,
-                  };
-
-                  const response = await fetch(
-                    `https://${projectId}.supabase.co/functions/v1/make-server-8d200dba/profiles/customer/customer-001`,
-                    {
-                      method: "PUT",
-                      headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${publicAnonKey}`,
-                      },
-                      body: JSON.stringify(profileData),
-                    }
-                  );
-
-                  if (response.ok) {
-                    setMessage({
-                      type: "success",
-                      text: "Demo kundeprofil opprettet for customer-001!",
-                    });
-                  }
-                } catch (error) {
-                  setMessage({
-                    type: "error",
-                    text: "Kunne ikke opprette kundeprofil",
-                  });
-                } finally {
-                  setLoading(false);
-                }
-              }}
-              disabled={loading}
-              className="h-12 bg-[#17384E] text-white rounded-lg font-semibold hover:bg-[#1a4459] transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            >
-              👥 Opprett kundeprofil
-            </button>
-
-            <button
-              onClick={() => navigate("/kunde/customer-001")}
-              className="h-12 border-2 border-[#17384E] text-[#17384E] rounded-lg font-semibold hover:bg-[#17384E] hover:text-white transition-colors flex items-center justify-center gap-2"
-            >
-              👀 Se kundeprofil
-            </button>
-          </div>
-
-          <div className="mt-4 flex items-center justify-between">
-            <button
-              onClick={() => navigate("/rediger-kundeprofil")}
-              className="text-sm text-[#E07B3E] hover:underline"
-            >
-              Rediger kundeprofil →
-            </button>
-            <p className="text-xs text-[#6B7280]">
-              Profil-ID: customer-001
-            </p>
-          </div>
-        </div>
-
-        {/* Email System Testing */}
-        <div className="mt-6 bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-xl font-bold text-[#111827] mb-4">📧 E-post System & Templates</h2>
-          
-          <p className="text-sm text-[#6B7280] mb-4">
-            Test e-post-systemet med 9 forskjellige templates. E-poster logges til console (demo mode).
-          </p>
-
-          <div className="grid grid-cols-1 gap-3">
-            <button
-              onClick={() => navigate("/email-preview")}
-              className="h-12 bg-gradient-to-r from-[#17384E] to-[#1a4459] text-white rounded-lg font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
-            >
-              📧 Åpne E-post Template Viewer
-            </button>
-          </div>
-
-          <div className="mt-4 grid grid-cols-2 md:grid-cols-3 gap-2">
-            <div className="text-center p-3 bg-gray-50 rounded-lg">
-              <div className="text-2xl mb-1"></div>
-              <div className="text-xs font-medium text-[#111827]">Velkommen</div>
-            </div>
-            <div className="text-center p-3 bg-gray-50 rounded-lg">
-              <div className="text-2xl mb-1">📝</div>
-              <div className="text-xs font-medium text-[#111827]">Ny forespørsel</div>
-            </div>
-            <div className="text-center p-3 bg-gray-50 rounded-lg">
-              <div className="text-2xl mb-1">🎉</div>
-              <div className="text-xs font-medium text-[#111827]">Nytt tilbud</div>
-            </div>
-            <div className="text-center p-3 bg-gray-50 rounded-lg">
-              <div className="text-2xl mb-1">✅</div>
-              <div className="text-xs font-medium text-[#111827]">Godkjent</div>
-            </div>
-            <div className="text-center p-3 bg-gray-50 rounded-lg">
-              <div className="text-2xl mb-1">🎉</div>
-              <div className="text-xs font-medium text-[#111827]">Fullført</div>
-            </div>
-            <div className="text-center p-3 bg-gray-50 rounded-lg">
-              <div className="text-2xl mb-1">💰</div>
-              <div className="text-xs font-medium text-[#111827]">Betaling</div>
-            </div>
-          </div>
-
-          <div className="mt-4 bg-blue-50 border border-blue-200 rounded-lg p-3">
-            <p className="text-xs text-blue-800">
-              <strong>Demo Mode:</strong> E-poster sendes ikke faktisk, men logges til console. 
-              For å aktivere faktisk sending med Resend, legg til RESEND_API_KEY.
-            </p>
-          </div>
-        </div>
-
-        {/* Authentication Testing */}
-        <div className="mt-6 bg-white rounded-lg shadow-md p-6">
-          <h2 className="text-xl font-bold text-[#111827] mb-4">🔐 Autentisering & Testbrukere</h2>
-          
-          <p className="text-sm text-[#6B7280] mb-4">
-            Opprett testbrukere for å teste innloggingssystemet.
-          </p>
-
-          <div className="mb-4 bg-blue-50 border border-blue-200 rounded-lg p-4">
-            <h3 className="font-semibold text-blue-900 text-sm mb-2">
-              📋 Testbrukere
-            </h3>
-            <div className="text-xs text-blue-800 space-y-1">
-              <p>
-                <strong>Kunde:</strong> kunde@test.no / passord123
-              </p>
-              <p>
-                <strong>Leverandør:</strong> leverandor@test.no / passord123
-              </p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 gap-3 mb-4">
-            <button
-              onClick={async () => {
-                setLoading(true);
-                try {
-                  // Create customer test user
-                  const customerResponse = await fetch(
-                    `https://${projectId}.supabase.co/functions/v1/make-server-8d200dba/auth/signup`,
-                    {
-                      method: "POST",
-                      headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${publicAnonKey}`,
-                      },
-                      body: JSON.stringify({
-                        email: "kunde@test.no",
-                        password: "passord123",
-                        name: "Test Kunde",
-                        role: "customer",
-                      }),
-                    }
-                  );
-
-                  // Create supplier test user
-                  const supplierResponse = await fetch(
-                    `https://${projectId}.supabase.co/functions/v1/make-server-8d200dba/auth/signup`,
-                    {
-                      method: "POST",
-                      headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${publicAnonKey}`,
-                      },
-                      body: JSON.stringify({
-                        email: "leverandor@test.no",
-                        password: "passord123",
-                        name: "Test Leverandør",
-                        role: "supplier",
-                        company: "Test AS",
-                        category: "elektro",
-                        phone: "+47 123 45 678",
-                        orgNumber: "123456789",
-                        certifications: [
-                          { type: "insurance", status: "uploaded", url: "", expiryDate: "2025-12-31" },
-                          { type: "org_number", status: "uploaded", value: "123456789" },
-                          { type: "dsb_registration", status: "uploaded", url: "", expiryDate: "2025-12-31" },
-                          { type: "electrician_certificate", status: "uploaded", url: "", expiryDate: "2025-12-31" },
-                        ],
-                      }),
-                    }
-                  );
-
-                  const customerData = await customerResponse.json();
-                  const supplierData = await supplierResponse.json();
-
-                  if (customerResponse.ok && supplierResponse.ok) {
-                    setMessage({
-                      type: "success",
-                      text: "✅ Testbrukere opprettet! Du kan nå logge inn med kunde@test.no eller leverandor@test.no (passord: passord123)",
-                    });
-                  } else {
-                    // Users might already exist
-                    setMessage({
-                      type: "error",
-                      text: `Kunne ikke opprette testbrukere. De eksisterer sannsynligvis allerede. Kunde: ${customerData.error || 'OK'}, Leverandør: ${supplierData.error || 'OK'}`,
-                    });
-                  }
-                } catch (error) {
-                  setMessage({
-                    type: "error",
-                    text: "Feil ved opprettelse av testbrukere: " + String(error),
-                  });
-                } finally {
-                  setLoading(false);
-                }
-              }}
-              disabled={loading}
-              className="h-12 bg-green-600 text-white rounded-lg font-semibold hover:bg-green-700 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
-            >
-              {loading ? "Oppretter..." : "🧪 Opprett testbrukere"}
-            </button>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
             <button
               onClick={() => navigate("/logg-inn")}
-              className="h-12 border-2 border-[#17384E] text-[#17384E] rounded-lg font-semibold hover:bg-[#17384E] hover:text-white transition-colors flex items-center justify-center gap-2"
+              className="px-4 py-3 text-sm font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors border border-gray-200"
             >
-              👤 Kundeinnlogging
+              Kunde-innlogging
             </button>
-
             <button
               onClick={() => navigate("/leverandør-logg-inn")}
-              className="h-12 border-2 border-[#E07B3E] text-[#E07B3E] rounded-lg font-semibold hover:bg-[#E07B3E] hover:text-white transition-colors flex items-center justify-center gap-2"
+              className="px-4 py-3 text-sm font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors border border-gray-200"
             >
-              🔨 Leverandørinnlogging
+              Leverandør-innlogging
             </button>
-
             <button
-              onClick={() => navigate("/registrer")}
-              className="h-12 bg-gradient-to-r from-[#17384E] to-[#E07B3E] text-white rounded-lg font-semibold hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+              onClick={() => navigate("/privacy-policy")}
+              className="px-4 py-3 text-sm font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors border border-gray-200"
             >
-              ✨ Opprett ny bruker
+              Personvernerklæring
+            </button>
+            <button
+              onClick={() => navigate("/vilkår-for-bruk")}
+              className="px-4 py-3 text-sm font-medium text-gray-700 bg-gray-50 hover:bg-gray-100 rounded-lg transition-colors border border-gray-200"
+            >
+              Vilkår & betingelser
             </button>
           </div>
+        </div>
 
-          <div className="mt-4 bg-green-50 border border-green-200 rounded-lg p-3">
-            <h3 className="font-semibold text-green-900 text-sm mb-2">
-              ✅ Funksjonalitet
-            </h3>
-            <ul className="text-xs text-green-800 space-y-1">
-              <li>✓ Email/passord autentisering med Supabase Auth</li>
-              <li>✓ Automatisk profil-opprettelse (kunde/leverandør)</li>
-              <li>✓ Velkommen-e-post sendes automatisk</li>
-              <li>✓ Session management med localStorage</li>
-              <li>✓ Google OAuth (krever oppsett)</li>
-              <li>✓ Separate dashboards for hver rolle</li>
-            </ul>
+        {/* System Status */}
+        <div className="mt-8 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-xl shadow-lg p-6 text-white">
+          <div className="flex items-center justify-between">
+            <div>
+              <h3 className="text-lg font-bold mb-1">Systemstatus</h3>
+              <p className="text-blue-100 text-sm">Alle systemer kjører optimalt</p>
+            </div>
+            <div className="flex items-center gap-2 bg-white/20 px-4 py-2 rounded-lg">
+              <div className="w-2 h-2 bg-green-400 rounded-full animate-pulse"></div>
+              <span className="font-medium text-sm">Online</span>
+            </div>
           </div>
-
-          <div className="mt-4 bg-yellow-50 border border-yellow-200 rounded-lg p-3">
-            <p className="text-xs text-yellow-800">
-              <strong>OAuth:</strong> For å aktivere Google-innlogging, følg{" "}
-              <a
-                href="https://supabase.com/docs/guides/auth/social-login/auth-google"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="underline font-semibold"
-              >
-                disse instruksjonene
-              </a>
-            </p>
+          <div className="mt-6 grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="bg-white/10 rounded-lg p-4 backdrop-blur-sm">
+              <div className="flex items-center gap-2 mb-2">
+                <Database className="w-4 h-4" />
+                <span className="text-sm font-medium">Database</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                <span className="text-xs text-blue-100">Operativ</span>
+              </div>
+            </div>
+            <div className="bg-white/10 rounded-lg p-4 backdrop-blur-sm">
+              <div className="flex items-center gap-2 mb-2">
+                <Mail className="w-4 h-4" />
+                <span className="text-sm font-medium">E-post tjeneste</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                <span className="text-xs text-blue-100">Operativ</span>
+              </div>
+            </div>
+            <div className="bg-white/10 rounded-lg p-4 backdrop-blur-sm">
+              <div className="flex items-center gap-2 mb-2">
+                <Shield className="w-4 h-4" />
+                <span className="text-sm font-medium">Autentisering</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <div className="w-2 h-2 bg-green-400 rounded-full"></div>
+                <span className="text-xs text-blue-100">Operativ</span>
+              </div>
+            </div>
           </div>
         </div>
       </div>

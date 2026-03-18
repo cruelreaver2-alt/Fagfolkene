@@ -1,7 +1,20 @@
-import { useState } from "react";
-import { useNavigate } from "react-router";
+import { useState, useEffect } from "react";
+import { useNavigate, useLocation } from "react-router";
 import { Header } from "../components/Header";
-import { Upload, X, MapPin, Calendar, HelpCircle, Sparkles } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
+import {
+  MapPin,
+  Calendar,
+  AlertCircle,
+  FileText,
+  Upload,
+  X,
+  ChevronRight,
+  CheckCircle,
+  Sparkles,
+  Loader2,
+  Info,
+} from "lucide-react";
 import { projectId, publicAnonKey } from "/utils/supabase/info";
 import { AIJobAssistant, SecondaryJob } from "../components/AIJobAssistant";
 import { AutocompleteInput } from "../components/AutocompleteInput";
@@ -30,6 +43,8 @@ interface FormData {
 
 export function CreateRequest() {
   const navigate = useNavigate();
+  const location = useLocation();
+  const { user } = useAuth();
   const [currentStep, setCurrentStep] = useState<Step>(1);
   const [showConfirmation, setShowConfirmation] = useState(false);
   const [formData, setFormData] = useState<FormData>({
@@ -54,6 +69,44 @@ export function CreateRequest() {
   const [useAI, setUseAI] = useState(false);
   const [showAI, setShowAI] = useState(false);
   const [secondaryJobsToCreate, setSecondaryJobsToCreate] = useState<SecondaryJob[]>([]);
+
+  useEffect(() => {
+    const queryParams = new URLSearchParams(location.search);
+    const category = queryParams.get("category");
+    const productName = queryParams.get("productName");
+    const title = queryParams.get("title");
+    const description = queryParams.get("description");
+    const locationValue = queryParams.get("location");
+    const postalCode = queryParams.get("postalCode");
+    const startDate = queryParams.get("startDate");
+    const endDate = queryParams.get("endDate");
+    const asap = queryParams.get("asap") === "true";
+    const budgetMin = parseInt(queryParams.get("budgetMin") || "5000", 10);
+    const budgetMax = parseInt(queryParams.get("budgetMax") || "50000", 10);
+    const verifiedOnly = queryParams.get("verifiedOnly") === "true";
+    const fixedPriceOnly = queryParams.get("fixedPriceOnly") === "true";
+    const minRating = queryParams.get("minRating") === "true";
+
+    if (category) {
+      setFormData(prev => ({
+        ...prev,
+        category,
+        productName,
+        title,
+        description,
+        location: locationValue,
+        postalCode,
+        startDate,
+        endDate,
+        asap,
+        budgetMin,
+        budgetMax,
+        verifiedOnly,
+        fixedPriceOnly,
+        minRating,
+      }));
+    }
+  }, [location]);
 
   const handleNext = () => {
     const newErrors: Record<string, string> = {};
@@ -112,7 +165,7 @@ export function CreateRequest() {
 
   const handleSubmit = async () => {
     try {
-      const customerId = "customer-001"; // TODO: Get from auth
+      const customerId = user?.id || "customer-001"; // TODO: Get from auth
       
       const requestData = {
         customerId,
@@ -151,7 +204,7 @@ export function CreateRequest() {
       }
 
       const data = await response.json();
-      const mainRequestId = data.id;
+      const mainRequestId = data.request.id; // Fixed: Access the id from the request object
 
       // Create secondary jobs if any
       if (secondaryJobsToCreate.length > 0) {
@@ -286,9 +339,14 @@ export function CreateRequest() {
                 <option value="ror">Rørlegger</option>
                 <option value="elektrisk">Elektro</option>
                 <option value="maling">Maling</option>
+                <option value="tak">Taktekning</option>
+                <option value="fliser">Flislegging</option>
+                <option value="murer">Muring</option>
                 <option value="entreprenor">Entreprenør</option>
                 <option value="garasjeport">Garasjeport</option>
                 <option value="varmepumpe">Varmepumpe</option>
+                <option value="baderomsrenovering">Baderomsrenovering</option>
+                <option value="ventilasjon">Ventilasjon</option>
               </select>
               {errors.category && <p className="text-xs text-red-500 mt-1">{errors.category}</p>}
             </div>

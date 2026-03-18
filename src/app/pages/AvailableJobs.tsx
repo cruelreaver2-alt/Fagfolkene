@@ -157,8 +157,14 @@ export function AvailableJobs() {
     { value: "ror", label: "Rørlegger" },
     { value: "elektrisk", label: "Elektro" },
     { value: "maling", label: "Maling" },
+    { value: "tak", label: "Taktekning" },
+    { value: "fliser", label: "Flislegging" },
+    { value: "murer", label: "Muring" },
+    { value: "entreprenor", label: "Entreprenør" },
     { value: "garasjeport", label: "Garasjeport" },
     { value: "varmepumpe", label: "Varmepumpe" },
+    { value: "baderomsrenovering", label: "Baderomsrenovering" },
+    { value: "ventilasjon", label: "Ventilasjon" },
   ];
 
   if (loading) {
@@ -189,52 +195,54 @@ export function AvailableJobs() {
 
         {/* Search and Filters */}
         <div className="bg-white rounded-lg border border-[#E5E7EB] p-4 mb-6">
-          <div className="flex flex-col md:flex-row gap-4">
+          <div className="flex flex-col gap-4">
             {/* Search */}
-            <div className="flex-1 relative">
+            <div className="relative">
               <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-[#6B7280]" />
               <input
                 type="text"
                 placeholder="Søk etter jobber..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full h-12 pl-10 pr-4 border border-[#E5E7EB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#17384E]"
+                className="w-full h-12 pl-10 pr-4 border border-[#E5E7EB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#17384E] text-base"
               />
             </div>
 
-            {/* Category Filter */}
-            <select
-              value={selectedCategory}
-              onChange={(e) => setSelectedCategory(e.target.value)}
-              className="h-12 px-4 border border-[#E5E7EB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#17384E]"
-            >
-              {categories.map((cat) => (
-                <option key={cat.value} value={cat.value}>
-                  {cat.label}
-                </option>
-              ))}
-            </select>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {/* Category Filter */}
+              <select
+                value={selectedCategory}
+                onChange={(e) => setSelectedCategory(e.target.value)}
+                className="h-12 px-4 border border-[#E5E7EB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#17384E] text-base"
+              >
+                {categories.map((cat) => (
+                  <option key={cat.value} value={cat.value}>
+                    {cat.label}
+                  </option>
+                ))}
+              </select>
 
-            {/* Sort */}
-            <select
-              value={sortBy}
-              onChange={(e) => setSortBy(e.target.value)}
-              className="h-12 px-4 border border-[#E5E7EB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#17384E]"
-            >
-              <option value="newest">Nyeste først</option>
-              <option value="budget-high">Høyeste budsjett</option>
-              <option value="budget-low">Laveste budsjett</option>
-              <option value="nearest">Nærmest</option>
-            </select>
+              {/* Sort */}
+              <select
+                value={sortBy}
+                onChange={(e) => setSortBy(e.target.value)}
+                className="h-12 px-4 border border-[#E5E7EB] rounded-lg focus:outline-none focus:ring-2 focus:ring-[#17384E] text-base"
+              >
+                <option value="newest">Nyeste først</option>
+                <option value="budget-high">Høyeste budsjett</option>
+                <option value="budget-low">Laveste budsjett</option>
+                <option value="nearest">Nærmest</option>
+              </select>
 
-            {/* Filter Button */}
-            <button
-              onClick={() => setShowFilters(!showFilters)}
-              className="h-12 px-4 border border-[#E5E7EB] rounded-lg hover:bg-[#F3F4F6] transition-colors flex items-center gap-2"
-            >
-              <Filter className="w-5 h-5" />
-              <span className="hidden md:inline">Filtre</span>
-            </button>
+              {/* Filter Button */}
+              <button
+                onClick={() => setShowFilters(!showFilters)}
+                className="sm:col-span-2 lg:col-span-2 h-12 px-4 border border-[#E5E7EB] rounded-lg hover:bg-[#F3F4F6] transition-colors flex items-center justify-center gap-2 font-medium"
+              >
+                <Filter className="w-5 h-5" />
+                <span>{showFilters ? "Skjul filtre" : "Vis flere filtre"}</span>
+              </button>
+            </div>
           </div>
 
           {/* Advanced Filters */}

@@ -77,20 +77,27 @@ export function Landing() {
       <Header />
 
       {/* Pilot Banner */}
-      <div className="bg-gradient-to-r from-[#E07B3E] to-[#d16f35] text-white py-3 px-4">
-        <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-3">
-          <div className="flex items-start gap-3 flex-1">
-            <span className="text-2xl">🚀</span>
-            <p className="text-sm sm:text-base font-medium">
-              <strong>Bli testpilot - helt gratis!</strong> Test plattformen kostnadsfritt. Ved lansering får testpilotene 40% rabatt i 6 mnd. Kun 50 plasser for leverandører!
-            </p>
+      <div className="bg-gradient-to-r from-[#E07B3E] to-[#d16f35] text-white py-4 px-4">
+        <div className="max-w-7xl mx-auto">
+          <div className="flex flex-col md:flex-row items-center justify-between gap-4">
+            <div className="flex items-center gap-4 flex-1 text-center md:text-left">
+              <span className="text-3xl md:text-4xl">🚀</span>
+              <div>
+                <p className="text-base sm:text-lg md:text-xl font-bold mb-1">
+                  Bli testpilot - 100% gratis!
+                </p>
+                <p className="text-xs sm:text-sm text-white/90">
+                  Ubegrenset kunder • Alle funksjoner • Kun 50 plasser for leverandører
+                </p>
+              </div>
+            </div>
+            <Link
+              to="/pilot"
+              className="w-full md:w-auto px-8 py-3 bg-white text-[#E07B3E] rounded-lg font-bold hover:bg-white/90 transition-colors flex items-center justify-center gap-2 shadow-lg text-base md:text-lg whitespace-nowrap"
+            >
+              Meld deg på nå
+            </Link>
           </div>
-          <Link
-            to="/pilot"
-            className="h-10 px-6 bg-white text-[#E07B3E] rounded-lg font-semibold hover:bg-white/90 transition-colors flex items-center justify-center gap-2 touch-manipulation whitespace-nowrap text-sm sm:text-base"
-          >
-            Les mer
-          </Link>
         </div>
       </div>
       
@@ -716,7 +723,7 @@ export function Landing() {
               <h4 className="font-semibold mb-4">For leverandører</h4>
               <ul className="space-y-2 text-[13px] text-gray-300">
                 <li><Link to="/registrering?role=leverandor" className="hover:text-white">Bli leverandør</Link></li>
-                <li><Link to="/pris" className="hover:text-white">Våre tilbud</Link></li>
+                <li><Link to="/priser" className="hover:text-white">Våre tilbud</Link></li>
                 <li><Link to="/priser-og-vilkår" className="hover:text-white">Priser og vilkår</Link></li>
                 <li><a href="#" className="hover:text-white">Ressurser</a></li>
               </ul>
